@@ -107,8 +107,8 @@ RE_REFACTOR_MULTI = re.compile(
 )
 RE_ROOT_CAUSE = re.compile(
     r"為什麼.*(?:暴增|洩漏|不釋放|失敗|卡住|死鎖|變慢|崩潰|異常)|"
-    r"追出根因|找出.*根因|根因|記憶體.*(?:暴增|洩漏)|"
-    r"root\s+cause|memory\s+leak|bottleneck",
+    r"追出根因|找出.*(?:根因|競爭條件|死鎖|原因)|根因|記憶體.*(?:暴增|洩漏)|"
+    r"root\s+cause|memory\s+leak|bottleneck|identify\s+(?:all\s+)?race\s+conditions",
     re.I,
 )
 RE_DESIGN_ARCH = re.compile(
@@ -229,30 +229,36 @@ def assess_model_fit(
     current_model: str | None,
     recommended_rank: int,
     has_high_stakes: bool,
+    has_l4_trap: bool = False,
 ) -> dict[str, Any] | None:
     cur_rank = parse_model_tier(current_model)
     if cur_rank is None:
         return None
     diff = cur_rank - recommended_rank
-    if diff <= -2 or (has_high_stakes and cur_rank < 3 and recommended_rank >= 3):
+    if (
+        diff <= -2
+        or (has_high_stakes and cur_rank < 3 and recommended_rank >= 3)
+        or (has_l4_trap and cur_rank < 4)
+    ):
         return {
             "current_model": current_model,
             "current_tier": RANK_TO_LEVEL[cur_rank],
             "status": "underpowered",
-            "message": f"當前模型（{RANK_TO_LEVEL[cur_rank]}）低於建議等級（{RANK_TO_LEVEL[recommended_rank]}），直接執行容易漏掉邊界條件或引發高風險錯誤，建議先切換高階模型或派發 Pro/Opus 子代理。",
+            "message": f"當前模型（{RANK_TO_LEVEL[cur_rank]}）低於建議等級（{RANK_TO_LEVEL[recommended_rank]}），直接執行容易漏掉邊界條件或引發高風險錯誤，建議先切換至頂級推理模型或派發對應高階子代理。",
         }
     if diff >= 2:
         return {
             "current_model": current_model,
             "current_tier": RANK_TO_LEVEL[cur_rank],
             "status": "overkill",
-            "message": f"當前模型（{RANK_TO_LEVEL[cur_rank]}）遠高於任務需求（{RANK_TO_LEVEL[recommended_rank]}），屬於大砲打小鳥；若要省額度與時間可切至輕量模型或派發 Flash-Lite/Haiku 子代理。",
+            "message": f"當前模型（{RANK_TO_LEVEL[cur_rank]}）高於任務需求（{RANK_TO_LEVEL[recommended_rank]}）達兩級以上，屬於大砲打小鳥；若要省額度與時間可切至輕量／主力模型或派發低階子代理。",
         }
+    extra = "（請確認已開啟 Extended Thinking / High 思考強度檔位）" if recommended_rank >= 3 else ""
     return {
         "current_model": current_model,
         "current_tier": RANK_TO_LEVEL[cur_rank],
         "status": "matched",
-        "message": f"當前模型（{RANK_TO_LEVEL[cur_rank]}）與建議等級（{RANK_TO_LEVEL[recommended_rank]}）匹配，可直接執行。",
+        "message": f"當前模型（{RANK_TO_LEVEL[cur_rank]}）與建議等級（{RANK_TO_LEVEL[recommended_rank]}）匹配，可直接執行{extra}。",
     }
 
 
@@ -282,7 +288,11 @@ def evaluate_prompt(prompt: str, current_model: str | None = None) -> dict[str, 
     signals: list[str] = []
     escalations: list[str] = []
 
-    is_passive_query = bool(RE_PURE_PASSIVE_QUERY.search(text) and not RE_ENGINEERING_ACTION.search(text))
+    instruction_prefix = re.split(r"[：:\n]", text, maxsplit=1)[0]
+    is_passive_query = bool(
+        RE_PURE_PASSIVE_QUERY.search(instruction_prefix)
+        and not RE_ENGINEERING_ACTION.search(instruction_prefix)
+    )
 
     # 1. 任務型態 task_type (0-25)
     task_type = 6
@@ -470,7 +480,8 @@ def evaluate_prompt(prompt: str, current_model: str | None = None) -> dict[str, 
         "token_estimate": tok_info["estimated_tokens"],
     }
 
-    fit = assess_model_fit(current_model, rank, bool(high_stakes_reasons))
+    has_l4_trap = any(e in escalations for e in ("concurrency_heisenbug_trap", "high_stakes_architecture"))
+    fit = assess_model_fit(current_model, rank, bool(high_stakes_reasons), has_l4_trap=has_l4_trap)
     if fit is not None:
         result["model_fit"] = fit
 
@@ -479,8 +490,9 @@ def evaluate_prompt(prompt: str, current_model: str | None = None) -> dict[str, 
 
 def format_human(res: dict[str, Any]) -> str:
     dims = res["dimensions"]
+    esc_note = f" → 觸發 {', '.join(res['escalations'])} 保底升檔" if res["escalations"] else ""
     lines = [
-        f"難度判定：{res['level']} {res['level_name']}（基準分 {res['score']}/100｜約 {res['token_estimate']} tokens）",
+        f"難度判定：{res['level']} {res['level_name']}（基準分 {res['score']}/100{esc_note}｜約 {res['token_estimate']} tokens）",
         f"維度明細：任務 {dims['task_type']}/25 · 範圍 {dims['scope']}/20 · 推理 {dims['reasoning']}/25 · 風險 {dims['stakes']}/15 · 驗證 {dims['verification']}/10 · 密度 {dims['density']}/10",
         f"命中訊號：{'、'.join(res['signals'])}",
     ]

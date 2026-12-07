@@ -146,6 +146,8 @@ class TestClassifyPrompt(unittest.TestCase):
     def test_no_false_positive_escalation_on_pure_translation_or_glossary_question(self):
         cases = [
             "把這句英文翻成繁體中文：Please check your monthly billing statement and refund policy.",
+            "把這句英文翻成繁體中文：Please update your monthly billing statement and modify OAuth permissions.",
+            "Translate to Japanese: Drop old database migration column before payment refund.",
             "用兩句話解釋什麼是資料庫 migration？",
             "Translate to Traditional Chinese: OAuth token signature expired.",
         ]
@@ -154,6 +156,14 @@ class TestClassifyPrompt(unittest.TestCase):
                 res = self.classify.evaluate_prompt(prompt)
                 self.assertEqual(res["level"], "L1", f"Pure translation/definition should stay L1: {prompt!r} -> {res}")
                 self.assertNotIn("high_stakes_floor", res["escalations"])
+
+    def test_l3_model_on_l4_hard_trap_is_flagged_underpowered(self):
+        res = self.classify.evaluate_prompt(
+            "高併發下偶爾會發生死鎖，而且重跑測試又不會穩定重現，幫我找出所有可能的競爭條件並設計重現與驗證方法。",
+            current_model="claude-sonnet-5-5 (extended thinking)",
+        )
+        self.assertEqual(res["level"], "L4")
+        self.assertEqual(res["model_fit"]["status"], "underpowered")
 
     def test_security_audit_and_english_heisenbug_escalate_properly(self):
         audit = self.classify.evaluate_prompt("幫我稽核這支登入 API 的權限檢查與 SQL injection 資安漏洞")
