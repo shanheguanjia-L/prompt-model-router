@@ -53,6 +53,22 @@ ln -s ~/.agents/skills/prompt-model-router ~/.claude/skills/prompt-model-router
 - **純評估**：「幫我評估這段提示詞要用什麼模型：`...`」
 - **路由執行**：「根據這題的難度選適合的模型幫我執行：`...`」
 
+## 全自動背景 Hook（不用打關鍵字、錯配才介入）
+
+`scripts/hook.py` 同時支援 **Antigravity (`PreInvocation`)** 與 **Claude Code (`UserPromptSubmit`)**：
+
+- **匹配或日常短句時完全安靜**：一般回答（「好」、「繼續」）或當前模型與任務難度相符時，不輸出任何東西、零額外 Token 消耗。
+- **小車拉重貨（`underpowered`）**：自動指示主代理優先派發高階子代理（`pro` / `opus`），並在涉及高風險變更時提醒切換模型。
+- **大砲打小鳥（`overkill`）**：自動指示大批量轉換委派給輕量子代理（`flash_lite` / `haiku`），單次短答順手完成並附一行省額度提醒。
+- **隨時開關**：
+  - 暫時關閉：`touch ~/.config/prompt_model_router_off`
+  - 恢復開啟：`rm -f ~/.config/prompt_model_router_off`
+- **本機測試 Hook 行為**：
+  ```bash
+  python3 scripts/hook.py --test "高併發下偶爾死鎖且無法重現，找出競爭條件" --model claude-haiku
+  python3 scripts/hook.py --test "把這段英文翻成繁體中文：Release notes" --model "Gemini Pro (Boost)" --platform antigravity
+  ```
+
 ## 測試
 
 全部使用虛構提示詞案例、不連網：

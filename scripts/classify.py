@@ -212,6 +212,10 @@ def parse_model_tier(model_name: str | None) -> int | None:
         return None
     if any(k in low for k in ("opus", "boost", "o1-pro", "o3-pro", "gpt-5-pro")):
         return 4
+    if "carbon" in low and any(k in low for k in ("high", "max")):
+        return 4
+    if "carbon" in low:
+        return 3
     if any(k in low for k in ("o1-mini", "o3-mini", "o4-mini")):
         return 2
     if any(k in low for k in ("haiku", "flash-lite", "flash_lite", "nano", "mini")):
@@ -220,7 +224,7 @@ def parse_model_tier(model_name: str | None) -> int | None:
         return 3
     if any(k in low for k in ("pro", "o3", "o4", "reasoner")):
         return 3
-    if any(k in low for k in ("sonnet", "flash", "gpt-4o", "gpt-4.1", "gpt-5", "codex", "carbon")):
+    if any(k in low for k in ("sonnet", "flash", "gpt-4o", "gpt-4.1", "gpt-5", "codex")):
         return 2
     return None
 
