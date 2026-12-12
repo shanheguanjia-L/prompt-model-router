@@ -1,0 +1,218 @@
+{
+  "generated_at": "2026-12-12T11:27:12.289979+00:00",
+  "provenance": "獨立子代理稽核；不是外部 Claude Opus 真盲測。掃描不使用自己的 holdout。",
+  "fixture_prompt_count": 936,
+  "fixture_sha256": {
+    "tests/appendix_a.json": "c0e36cec1113a1490be34791f74fd7f04364909f199101c45ba93055db030c58",
+    "tests/empty_registry.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/fixtures/hook_v1.json": "44c6f91f9ed1946a7165791cfab97f055c05bbcf90187834903bed8f02203a9d",
+    "tests/golden/appendix.jsonl": "c0f36bda556f012bf0156b53081d66b454bb7caf063082db9331d3957c611c17",
+    "tests/golden/colloquial.jsonl": "226d6c0f337a93c7be43b0ce229c6a04d9c8503b7e83cbdace20a9f189498e5b",
+    "tests/golden/generated.jsonl": "b807cec43ee32e6f8b75b571611d053f90ab54deef7908ad21e95d3c6f7c1949",
+    "tests/regression/hook_fixtures.json": "496cc681be68df063a5e564c5689be0b1b9d9d5283ee90020707d0a87867c3d3",
+    "tests/regression/v1_baseline.json": "8c71a875725c6677a2f5ded28e197e8affc7a65cc22969d0012e37ba11fbbc40"
+  },
+  "e_p0_08": {
+    "policy": "原文重疊全部列出，無白名單；命中不自動等於背題。",
+    "scope": "src 全部 .py 與 .json，包含 data/** 與 i18n/**，無路徑排除。",
+    "english_policy": "連續 ASCII 字母詞，以空白分隔；逐一三詞窗口，大小寫與空白正規化。",
+    "chinese_policy": "連續 CJK Unified Ideographs 八字窗口，不跨標點或空白。",
+    "source_file_count": 16,
+    "source_sha256": {
+      "src/prompt_model_router/__init__.py": "7583777fe6accd8baddbd7cd36fdcdffeeec3e531364f053d1ae748c167abbf5",
+      "src/prompt_model_router/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "src/prompt_model_router/cli.py": "2cd656f2da4ece3ec006334040840bdfa47f53377877c6314e01c12bbdf20728",
+      "src/prompt_model_router/core.py": "e42313e5b13ab8e4fac9a008baf554cc7b023e20f10bab1ce4682d2c06a6a2be",
+      "src/prompt_model_router/data/lexicon/normalization.json": "848e981b87fff8f87bffcb809b188aa1753d888c01148b5a2fd3d67da76e9f40",
+      "src/prompt_model_router/data/lexicon/signals.json": "43393a01f1852b44e1cc695ab32eb99f84a946dca03baf882af5407c74920a83",
+      "src/prompt_model_router/data/models.json": "526d3a95c508cd6f006a03351980678dfd991a0d249eb2f8652c5d78b657b660",
+      "src/prompt_model_router/evaluation.py": "2dc7cc30eb7b6b5b3d565b71fef200c3c00655ab7e3d953dce39ee169c2fdfed",
+      "src/prompt_model_router/hook.py": "8290d8e73184fbf0e445eb0f4fb56ee2f5a327fbed1840ba5f70a853bc989ed5",
+      "src/prompt_model_router/i18n/en.json": "29df7fbf7b69d48ee9576d6e3aa73bf14b03fc6b9dffa52b1d686ec36c81bccc",
+      "src/prompt_model_router/i18n/ja.json": "13802ae40fccf317a930dc9b9d43f90e66fa06fc2e0259017d51bf4fea3340a2",
+      "src/prompt_model_router/i18n/zh-CN.json": "5671a0d60111312d7571dea4c4fb0d1a2d353bb3e32797d5dd058479a5af6d0d",
+      "src/prompt_model_router/i18n/zh-TW.json": "1839b462ce8a9d5c583ee95e4cfbde75addaac411ac353239716320c06859371",
+      "src/prompt_model_router/i18n.py": "786d0d8a0aa488ade37eb93b6c21bc0f42b56cf362b828cb37401e125ce214fe",
+      "src/prompt_model_router/registry.py": "b58378e5617d5d7664eb6312853b919a6ad6d930503f6167800cf277ce6a8ca4",
+      "src/prompt_model_router/text.py": "d16959c9bb60885dd4d51caaade7ded06755a2650379c55e07b073dfbad95e47"
+    },
+    "chinese_8": [],
+    "english_3_words": [
+      {
+        "file": "src/prompt_model_router/data/lexicon/signals.json",
+        "line": 15,
+        "fragment": "production data deletion",
+        "cases": [
+          "tests/golden/generated.jsonl:negative-03-0-en",
+          "tests/golden/generated.jsonl:negative-03-1-en",
+          "tests/golden/generated.jsonl:negative-03-2-en",
+          "tests/golden/generated.jsonl:negative-03-3-en",
+          "tests/golden/generated.jsonl:negative-03-4-en"
+        ]
+      }
+    ],
+    "case_id_literals": [],
+    "strict_zero_overlap": false
+  },
+  "imports": {
+    "static_import_edges": {
+      "__init__": [
+        "core",
+        "registry"
+      ],
+      "__main__": [
+        "cli"
+      ],
+      "cli": [
+        "core",
+        "evaluation",
+        "hook",
+        "i18n",
+        "registry"
+      ],
+      "core": [
+        "i18n",
+        "registry",
+        "text"
+      ],
+      "evaluation": [
+        "hook"
+      ],
+      "hook": [
+        "core",
+        "i18n"
+      ],
+      "i18n": [],
+      "registry": [
+        "i18n"
+      ],
+      "text": []
+    },
+    "evaluate_dependency_closure": [
+      "__init__",
+      "core",
+      "i18n",
+      "registry",
+      "text"
+    ],
+    "runtime": {
+      "evaluation_imported": false,
+      "loaded_package_modules": [
+        "prompt_model_router",
+        "prompt_model_router.core",
+        "prompt_model_router.i18n",
+        "prompt_model_router.registry",
+        "prompt_model_router.text"
+      ]
+    },
+    "evaluation_isolated": true,
+    "translation_calls_for_manual_review": [
+      {
+        "file": "src/prompt_model_router/cli.py",
+        "line": 28,
+        "call": "translate('en', 'cli_description')"
+      },
+      {
+        "file": "src/prompt_model_router/cli.py",
+        "line": 66,
+        "call": "translate(args.lang if args.lang != 'auto' else 'en', 'cli_missing_prompt')"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 196,
+        "call": "translate(output_lang, 'fit_' + status)"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 200,
+        "call": "translate(output_lang, 'intent_' + intent)"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 201,
+        "call": "translate(output_lang, f)"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 203,
+        "call": "translate(output_lang, f'level_{rank}')"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 206,
+        "call": "translate(output_lang, f'thinking_{rank}')"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 207,
+        "call": "translate(output_lang, f'advice_{rank}')"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 214,
+        "call": "translate(lang, 'human_result', **result)"
+      },
+      {
+        "file": "src/prompt_model_router/core.py",
+        "line": 199,
+        "call": "translate(output_lang, 'local')"
+      },
+      {
+        "file": "src/prompt_model_router/hook.py",
+        "line": 117,
+        "call": "translate(lang, key, **values)"
+      },
+      {
+        "file": "src/prompt_model_router/registry.py",
+        "line": 120,
+        "call": "translate('en', 'warning_registry')"
+      }
+    ]
+  },
+  "locales": {
+    "unique_existing_prompts": 884,
+    "evaluations": 3536,
+    "decision_keys": [
+      "level",
+      "score",
+      "dimensions",
+      "escalations",
+      "domain",
+      "domain_confidence",
+      "secondary_domains",
+      "intent",
+      "input_lang",
+      "semantic_check_needed",
+      "token_estimate",
+      "warnings"
+    ],
+    "differences": [],
+    "output_locale_does_not_change_decisions": true,
+    "limit": "動態不變性驗證，加上 translate 呼叫位置供人工複核；不宣稱對任意未見輸入作形式化證明。"
+  },
+  "v1": {
+    "files": [
+      {
+        "baseline": "e77a98f:tests/test_classify.py",
+        "preserved": "tests/v1_compat/original/test_classify.py",
+        "baseline_bytes": 10161,
+        "preserved_bytes": 10161,
+        "baseline_sha256": "3a31ff8fffea44fdf7f82fe1b5243bc0e4aeba56ba06463a713f5e16db0e7658",
+        "preserved_sha256": "3a31ff8fffea44fdf7f82fe1b5243bc0e4aeba56ba06463a713f5e16db0e7658",
+        "identical_bytes": true
+      },
+      {
+        "baseline": "e77a98f:tests/test_hook.py",
+        "preserved": "tests/v1_compat/original/test_hook.py",
+        "baseline_bytes": 7522,
+        "preserved_bytes": 7522,
+        "baseline_sha256": "30a12a9c277e008fb6449e0a9a9fea5e66a2a9f72ceb726fe25f58bfd951b0a4",
+        "preserved_sha256": "30a12a9c277e008fb6449e0a9a9fea5e66a2a9f72ceb726fe25f58bfd951b0a4",
+        "identical_bytes": true
+      }
+    ],
+    "all_identical_bytes": true,
+    "waiver_document": "tests/v1_compat/WAIVERS.md",
+    "limit": "逐位元組比較原檔；不把載入器豁免當成未修改的執行結果。"
+  }
+}

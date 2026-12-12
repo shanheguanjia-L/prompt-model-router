@@ -12,6 +12,6 @@ These examples call local scripts. Replace `/path/to/prompt-model-router` with t
 
 ## Disable / 關閉
 
-Create `~/.config/prompt_model_router_off` to silence all supported hooks. Remove that file to restore routing. Test configuration changes with synthetic prompts before enabling automatic invocation.
+Create `~/.config/prompt-model-router/off` to silence all supported hooks. Remove that file to restore routing. Test configuration changes with synthetic prompts before enabling automatic invocation.
 
-建立 `~/.config/prompt_model_router_off` 可關閉全部 Hook；刪除此檔即可恢復。自動執行前，先使用合成提示詞測試設定。
+建立 `~/.config/prompt-model-router/off` 可關閉全部 Hook；刪除此檔即可恢復。自動執行前，先使用合成提示詞測試設定。

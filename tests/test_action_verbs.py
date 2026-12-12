@@ -4,6 +4,9 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
+import network_guard
+network_guard.install()
+
 from prompt_model_router import evaluate
 
 

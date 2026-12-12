@@ -42,5 +42,6 @@
   "thinking_1": "Minimal",
   "thinking_2": "Low / Medium",
   "thinking_3": "High",
-  "thinking_4": "High / Max"
+  "thinking_4": "High / Max",
+  "hook_high_risk_unknown": "これは {level} の高リスク作業です。現在のモデル階層は不明です。{level} 以上のモデルを推奨します。"
 }

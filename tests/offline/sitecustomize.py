@@ -1,4 +1,6 @@
-"""測試子行程的網路閘門。"""
+"""測試子行程的網路閘門與模型設定隔離。"""
+import os
+from pathlib import Path
 import socket
 
 ATTEMPTS = []
@@ -18,3 +20,4 @@ class OfflineSocket(_ORIGINAL_SOCKET):
 
 socket.socket = OfflineSocket
 socket.create_connection = deny
+os.environ.setdefault('PMR_REGISTRY', str(Path(__file__).resolve().parents[1] / 'empty_registry.json'))

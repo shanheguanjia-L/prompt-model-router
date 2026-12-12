@@ -10,6 +10,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import network_guard
+network_guard.install()
+
 from prompt_model_router.registry import load_registry, resolve_model, recommendations, legacy_models, validate_registry
 
 

@@ -19,6 +19,9 @@ class OfflineSocket(_ORIGINAL_SOCKET):
 
 
 def install():
+    # 一般測試只讀內建註冊表；覆寫行為測試仍可用 patch.dict(clear=True)
+    # 或明確的 PMR_REGISTRY，自行建立需要驗證的設定環境。
+    os.environ.setdefault('PMR_REGISTRY', str(Path(__file__).resolve().parent / 'empty_registry.json'))
     socket.socket = OfflineSocket
     socket.create_connection = deny_network
     folder = str(Path(__file__).resolve().parent/'offline')

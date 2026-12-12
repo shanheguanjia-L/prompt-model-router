@@ -35,11 +35,18 @@ def _entries(document):
     return document
 
 
+def _token_rules(entry):
+    """版本與模式的位置差異必須由註冊表逐條宣告，不跳過任何 token。"""
+    match = entry["match"]
+    return [tuple(normalize_name(item) for item in rule)
+            for rule in [match["tokens"], *match.get("token_alternatives", [])]]
+
+
 def validate_registry(entries):
     """檢查必要欄位與 token 規則衝突，避免覆寫檔造成不確定結果。"""
     if not isinstance(entries, list):
         raise ValueError("registry_not_array")
-    ids, rules = set(), {}
+    ids, rules, aliases = set(), {}, {}
     required = {"id", "vendor", "family", "tier", "match", "thinking", "local", "verified_at", "source"}
     for entry in entries:
         if not isinstance(entry, dict) or not required.issubset(entry):
@@ -61,17 +68,27 @@ def validate_registry(entries):
             values = entry["match"].get(key)
             if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
                 raise ValueError("registry_invalid_match")
+        alternatives = entry["match"].get("token_alternatives", [])
+        if not isinstance(alternatives, list) or not all(
+                isinstance(rule, list) and rule and all(isinstance(item, str) and item.strip() for item in rule)
+                for rule in alternatives):
+            raise ValueError("registry_invalid_match")
         modes = entry["thinking"].get("modes")
         if not isinstance(modes, list) or not all(isinstance(mode, str) for mode in modes):
             raise ValueError("registry_invalid_thinking")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["verified_at"]):
             raise ValueError("registry_invalid_date")
         date.fromisoformat(entry["verified_at"])
-        rule = tuple(normalize_name(item) for item in entry["match"]["tokens"])
-        if rule and rule in rules and rules[rule] != entry["tier"]:
-            raise ValueError("registry_conflicting_tokens")
-        if rule:
-            rules[rule] = entry["tier"]
+        for rule in _token_rules(entry):
+            if rule and rule in rules and rules[rule] != entry["tier"]:
+                raise ValueError("registry_conflicting_tokens")
+            if rule:
+                rules[rule] = entry["tier"]
+        for alias in entry["match"]["exact"]:
+            normalized = normalize_name(alias)
+            if normalized in aliases and aliases[normalized] != entry["tier"]:
+                raise ValueError("registry_conflicting_exact")
+            aliases[normalized] = entry["tier"]
     return entries
 
 
@@ -111,20 +128,10 @@ def _coerce_registry(registry):
 
 
 def _ordered_tokens(rule, tokens):
-    if not rule:
-        return False
-    # 版本數字可插在家族與模式之間，其餘內容必須保持相鄰。
-    cursor = 0
-    for token in tokens:
-        if token == rule[cursor]:
-            cursor += 1
-            if cursor == len(rule):
-                return True
-        elif re.fullmatch(r"v?\d+", token) and cursor:
-            continue
-        else:
-            cursor = 1 if token == rule[0] else 0
-    return False
+    # 完整相鄰比對包含版本數字；每個起點都檢查，重複前綴也不漏比。
+    # 舊版本不可略過數字，套用未明確登錄的新版家族能力政策。
+    return bool(rule) and any(tokens[start:start + len(rule)] == rule
+                              for start in range(len(tokens) - len(rule) + 1))
 
 
 def resolve_model(name, registry=None):
@@ -139,12 +146,23 @@ def resolve_model(name, registry=None):
     for entry in _coerce_registry(registry):
         if size_match and not entry["local"]:
             continue
-        rule = tuple(normalize_name(item) for item in entry["match"]["tokens"])
         exact = normalized in {normalize_name(item) for item in entry["match"]["exact"]}
-        if exact or (rule and _ordered_tokens(rule, tokens)):
-            matches.append((len(rule), int(exact), entry, rule))
+        if exact:
+            # exact 的證據是完整名稱本身，不借用未命中的替代版本規則。
+            matches.append((len(tokens), 1, entry, tokens))
+            continue
+        for rule in _token_rules(entry):
+            if _ordered_tokens(rule, tokens):
+                matches.append((len(rule), 0, entry, rule))
     if matches:
-        _, exact, entry, rule = max(matches, key=lambda match: (match[0], match[1]))
+        # 完全一致優先，其次比規則 token 數。同等優先級卻宣告不同 tier
+        # 時保守回 unknown，不能靠 JSON 排列順序擅自挑能力等級。
+        priority = max((match[1], match[0]) for match in matches)
+        finalists = [match for match in matches if (match[1], match[0]) == priority]
+        if len({match[2]["tier"] for match in finalists}) != 1:
+            return unknown
+        # 相同 tier 以 id 決勝，使結果不受註冊表順序影響。
+        _, exact, entry, rule = min(finalists, key=lambda match: (normalize_name(match[2]["id"]), match[3]))
         return {"tier": entry["tier"], "status": "known", "local": entry["local"],
                 "model_id": entry["id"], "vendor": entry["vendor"],
                 "matched_tokens": list(rule), "rule": "exact" if exact else "tokens"}
@@ -168,9 +186,10 @@ def recommendations(level, registry=None, vendors=None):
     output, seen = [], set()
     for entry in _coerce_registry(registry):
         vendor = entry["vendor"]
-        if entry["tier"] != level or vendor in seen or (selected is not None and vendor not in selected):
+        vendor_key = normalize_name(vendor)
+        if entry["tier"] != level or vendor_key in seen or (selected is not None and vendor_key not in selected):
             continue
-        seen.add(vendor)
+        seen.add(vendor_key)
         output.append({"vendor": vendor, "model_id": entry["id"], "tier": level,
                        "thinking": entry["thinking"]["modes"], "local": entry["local"]})
     return output

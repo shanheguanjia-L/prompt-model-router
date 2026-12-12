@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-TW"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>獨立邊界稽核</title>
+<style>body{font:16px system-ui;max-width:1200px;margin:32px auto;padding:0 20px;color:#18212a}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #cad1d8;padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf1f4}h1{color:#8b3c10}code{overflow-wrap:anywhere}.note{padding:14px;background:#fff3dc}</style>
+<h1>獨立邊界稽核</h1>
+<p>2026-12-12T11:36:07.421332+00:00</p>
+<p class="note">獨立子代理稽核；不是外部 Claude Opus 真盲測。掃描不使用自己的 holdout。</p>
+<p>題庫來源 936 筆；正式來源 16 檔。保留題未參與本掃描及語系檢查。</p>
+<p>嚴格零重疊：True；評測隔離：True；語系判定不變：True；v1 原檔逐位元組一致：True。</p>
+<p>原文重疊全部列出，無白名單；命中不自動等於背題。 src 全部 .py 與 .json，包含 data/** 與 i18n/**，無路徑排除。</p>
+<h2>中文連續八字：0</h2>
+<table><thead><tr><th>file</th><th>line</th><th>fragment</th><th>cases</th></tr></thead><tbody></tbody></table>
+<h2>英文連續三詞：0</h2>
+<table><thead><tr><th>file</th><th>line</th><th>fragment</th><th>cases</th></tr></thead><tbody></tbody></table>
+<h2>題號字面：0</h2>
+<table><thead><tr><th>file</th><th>line</th><th>literal</th></tr></thead><tbody></tbody></table>
+<h2>v1 原始測試</h2>
+<table><thead><tr><th>baseline</th><th>preserved</th><th>baseline_sha256</th><th>preserved_sha256</th><th>identical_bytes</th></tr></thead><tbody><tr><td>e77a98f:tests/test_classify.py</td><td>tests/v1_compat/original/test_classify.py</td><td>3a31ff8fffea44fdf7f82fe1b5243bc0e4aeba56ba06463a713f5e16db0e7658</td><td>3a31ff8fffea44fdf7f82fe1b5243bc0e4aeba56ba06463a713f5e16db0e7658</td><td>True</td></tr><tr><td>e77a98f:tests/test_hook.py</td><td>tests/v1_compat/original/test_hook.py</td><td>30a12a9c277e008fb6449e0a9a9fea5e66a2a9f72ceb726fe25f58bfd951b0a4</td><td>30a12a9c277e008fb6449e0a9a9fea5e66a2a9f72ceb726fe25f58bfd951b0a4</td><td>True</td></tr></tbody></table>
+<h2>語系與匯入邊界</h2><p>既有唯一題目 884；四語評估共 3536 次；差異 0。</p>
+<p>動態不變性驗證，加上 translate 呼叫位置供人工複核；不宣稱對任意未見輸入作形式化證明。</p>
+<table><thead><tr><th>file</th><th>line</th><th>call</th></tr></thead><tbody><tr><td>src/prompt_model_router/cli.py</td><td>28</td><td>translate(&#x27;en&#x27;, &#x27;cli_description&#x27;)</td></tr><tr><td>src/prompt_model_router/cli.py</td><td>66</td><td>translate(args.lang if args.lang != &#x27;auto&#x27; else &#x27;en&#x27;, &#x27;cli_missing_prompt&#x27;)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>201</td><td>translate(output_lang, &#x27;fit_&#x27; + status)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>205</td><td>translate(output_lang, &#x27;intent_&#x27; + intent)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>206</td><td>translate(output_lang, f)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>208</td><td>translate(output_lang, f&#x27;level_{rank}&#x27;)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>211</td><td>translate(output_lang, f&#x27;thinking_{rank}&#x27;)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>212</td><td>translate(output_lang, f&#x27;advice_{rank}&#x27;)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>219</td><td>translate(lang, &#x27;human_result&#x27;, **result)</td></tr><tr><td>src/prompt_model_router/core.py</td><td>204</td><td>translate(output_lang, &#x27;local&#x27;)</td></tr><tr><td>src/prompt_model_router/hook.py</td><td>117</td><td>translate(lang, key, **values)</td></tr><tr><td>src/prompt_model_router/registry.py</td><td>120</td><td>translate(&#x27;en&#x27;, &#x27;warning_registry&#x27;)</td></tr></tbody></table>
+<p>evaluation.py 保留於安裝套件，供 pmr eval 命令使用；一般 SDK evaluate 與 CLI classify 延遲匯入隔離，且實測未讀 tests fixture。</p>
+<h2>產生命令與初掃紀錄</h2><p>python3 tools/audit_acceptance_boundaries.py --report docs/acceptance/e-p0-08.json</p><p>初掃英文三詞1：data/lexicon/signals.json 的 production data deletion；主代理移除與既有 production data 重複的冗餘詞組，再依同一演算法複掃。</p>
+<p>完整來源雜湊與依賴閉包保留於同名 JSON，供重跑比對。</p>
+<h2>保留集比較：仍未達全面發布門檻</h2>
+<p>獨立子代理60題：基線 33/60 → 本次 43/60；風險保底 8/30 → 19/30。改善 11 題，退步 1 題。外部Claude Opus真盲測未執行；註解版同題重測不是第二次盲測。</p>
+<h2>完整證據</h2><ul>
+<li><a href="independent-holdout.html">目前獨立60題逐題報告</a> · <a href="independent-holdout-first.html">首次評分原報告</a> · <a href="baseline-holdout.html">eff2657同題基線</a></li>
+<li><a href="hook-large-input-latency.html">Hook大輸入p99：800個樣本、硬體與限制</a></li>
+<li><a href="comment-only-ast-proof.json">註解修正與執行AST一致證據</a> · <a href="holdout-lock-manifest.json">事前鎖定清單</a> · <a href="e-p0-08-initial.json">初掃原始紀錄</a></li>
+<li><a href="summary.html">主代理總驗收結論</a></li></ul>
+<p>本機檢視：6份HTML結構解析與相對連結通過；open提升權限失敗approval request failed，未完成Mac GUI目視確認。</p></html>

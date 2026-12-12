@@ -6,3 +6,7 @@ __pycache__/
 .pytest_cache/
 .codegraph/
 dist/
+build/
+*.egg-info/
+out/
+.coverage

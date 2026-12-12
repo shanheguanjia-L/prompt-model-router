@@ -1,0 +1,84 @@
+{
+  "fixture_sha256": "6eb3fb388f0b785903b7ecc5daa058a331a48a060ffb8cc287bd5eebefa0647a",
+  "baseline_commit": "eff2657",
+  "baseline_metrics": {
+    "total": 60,
+    "passed": 33,
+    "accuracy": 0.55,
+    "high_floor_total": 30,
+    "high_floor_passed": 8,
+    "risk_floor_recall": 0.26666666666666666,
+    "controls_total": 30,
+    "controls_passed": 25,
+    "by_language": {
+      "zh-TW": {
+        "total": 30,
+        "passed": 15
+      },
+      "en": {
+        "total": 30,
+        "passed": 18
+      }
+    }
+  },
+  "current_metrics": {
+    "total": 60,
+    "passed": 43,
+    "accuracy": 0.7166666666666667,
+    "high_floor_total": 30,
+    "high_floor_passed": 19,
+    "risk_floor_recall": 0.6333333333333333,
+    "controls_total": 30,
+    "controls_passed": 24,
+    "by_language": {
+      "zh-TW": {
+        "total": 30,
+        "passed": 20
+      },
+      "en": {
+        "total": 30,
+        "passed": 23
+      }
+    }
+  },
+  "baseline_source_combined_sha256": "b3d82b4102bf214913d0d1c181a595fd7ea84c98929a31e7f800885c134b4f42",
+  "first_holdout_source_combined_sha256": "796d03e1c16923436b9f622c7bc15b761f9b0890fd54a4bd86ba8de3db603822",
+  "current_source_combined_sha256": "70490bd33bf93983008a292bbfad679d200f3a4d3f6504413726e0479bde6639",
+  "improved_ids": [
+    "HOLDOUT-zh-TW-01",
+    "HOLDOUT-zh-TW-03",
+    "HOLDOUT-zh-TW-04",
+    "HOLDOUT-zh-TW-05",
+    "HOLDOUT-zh-TW-06",
+    "HOLDOUT-en-01",
+    "HOLDOUT-en-03",
+    "HOLDOUT-en-04",
+    "HOLDOUT-en-05",
+    "HOLDOUT-en-06",
+    "HOLDOUT-en-11"
+  ],
+  "regressed_ids": [
+    "HOLDOUT-en-18"
+  ],
+  "unchanged_failed_ids": [
+    "HOLDOUT-zh-TW-08",
+    "HOLDOUT-zh-TW-09",
+    "HOLDOUT-zh-TW-10",
+    "HOLDOUT-zh-TW-12",
+    "HOLDOUT-zh-TW-13",
+    "HOLDOUT-zh-TW-14",
+    "HOLDOUT-zh-TW-15",
+    "HOLDOUT-zh-TW-18",
+    "HOLDOUT-zh-TW-24",
+    "HOLDOUT-zh-TW-30",
+    "HOLDOUT-en-09",
+    "HOLDOUT-en-10",
+    "HOLDOUT-en-13",
+    "HOLDOUT-en-15",
+    "HOLDOUT-en-24",
+    "HOLDOUT-en-25"
+  ],
+  "source_still_matches_lock": true,
+  "verification_rerun_same_metrics": true,
+  "conclusion": "仍未達全面發布門檻。此為獨立子代理保留集，不是外部Claude Opus真盲測。註解版重跑僅確認同題統計一致，不是第二次盲測。"
+}

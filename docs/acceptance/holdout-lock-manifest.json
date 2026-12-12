@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-12-12T11:24:56.647627+00:00",
+  "case_count": 60,
+  "languages": {
+    "zh-TW": 30,
+    "en": 30
+  },
+  "high_floor_cases": 30,
+  "low_risk_controls": 30,
+  "sha256": "6eb3fb388f0b785903b7ecc5daa058a331a48a060ffb8cc287bd5eebefa0647a",
+  "provenance": "獨立子代理保留集；不是外部 Claude Opus 真盲測。",
+  "source_blindness": "固定預期前未讀 core.py、text.py 或 data/lexicon，也未執行 evaluate。",
+  "grading_policy": "min_floor 題要求 observed floor >= min_floor；exact 題要求 level 等於 expected_level 且 floor 為零。",
+  "docs_sha256": {
+    "README.md": "903c8728bfacac2bd4df2580750fe9a66c9d63cabee066d16265276151455f2f",
+    "docs/zh-TW/design.md": "34468c7e9fbe3d021936f339432ce3564b88952f3b45f897456d6fd64284cd91",
+    "docs/en/design.md": "adfab63f50819a8120a140dd7b33fe89c55d82757bdfbd5a64088c156741b8f4"
+  }
+}

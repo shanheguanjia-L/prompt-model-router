@@ -57,9 +57,11 @@ L1 是機械轉換與名詞概念；L2 是一般實作與寫作；L3 是深度�
 
 定義、翻譯、摘要與格式轉換不觸發保底。貼上的程式碼、引文與參考內容，不會讓文件任務被誤認成高風險實作。只有指令明確要求對素材進行高風險動作時，素材才可提供保底證據。
 
+分數與各維度是最終等級衍生的展示值，領域信心值是詞彙支持度而非校準機率；完整公式見[設計說明](docs/zh-TW/design.md)。
+
 ## 模型註冊表
 
-內建[註冊表](src/prompt_model_router/data/models.json)含十一家廠商與本機模型，每級至少提供六家廠商。名稱經 NFKC 正規化後按 token 規則解析，較長規則優先。不認得的名稱回傳空 tier 與 `unknown` 狀態。
+內建[註冊表](src/prompt_model_router/data/models.json)含十一家廠商與本機模型，每級至少提供六家廠商。名稱經 NFKC 正規化後按 token 規則解析，完全一致優先，再比較相鄰 token 規則長度；不跳過版本數字，同優先級卻有不同等級時回傳未知。不認得的名稱回傳空 tier 與 `unknown` 狀態。
 
 覆寫優先序為 `--registry` ＞ `PMR_REGISTRY` ＞ `~/.config/prompt-model-router/models.json` ＞ 內建資料。選中的覆寫檔依 `id` 合併；`{"id": "...", "disabled": true}` 可停用項目。壞檔會輸出一行警告並退回內建表。`--vendors anthropic,ollama` 可篩選推薦廠商。
 
@@ -69,14 +71,14 @@ L1 是機械轉換與名詞概念；L2 是一般實作與寫作；L3 是深度�
 
 ## Hook 與相容性
 
-保留 Claude Code `UserPromptSubmit` 與 Antigravity `PreInvocation` 原有 JSON 外層結構。只在已知錯配或明示詢問模型時注入評估卡。無法判斷或輸入損壞時放行。評估卡不轉述提示詞；本機狀態只儲存雜湊，以嚴格權限保護，最多一百筆。
+保留 Claude Code `UserPromptSubmit` 與 Antigravity `PreInvocation` 原有 JSON 外層結構。在已知錯配或明示詢問模型時注入評估卡。模型未知但任務已觸發高風險保底或 L4 時，仍顯示中性的風險與建議等級提醒；一般未知模型任務與損壞輸入放行。評估卡不轉述提示詞；本機狀態只儲存雜湊，以嚴格權限保護，最多一百筆。
 
 ```sh
 python3 scripts/classify.py --json --current-model claude-sonnet "把函式重新命名"
 python3 scripts/hook.py --test "翻譯附上的說明" --model claude-sonnet
 ```
 
-相容版分類器預設使用繁體中文。保留既有 `--stdin`、`--json`、`--current-model`、`--test`、`--model`、`--platform` 參數。建立 `~/.config/prompt_model_router_off` 即可讓 Hook 靜默。五種 Agent 環境的設定見[整合範例](docs/integration/README.md)。
+相容版分類器預設使用繁體中文；Hook 預設使用 `auto`。Claude 模型來源依序為 payload、transcript、明確設定的 `PMR_STATUSLINE_FILE`、`PMR_CURRENT_MODEL`；預設不讀取個人 statusline 檔。缺少輪次識別時，只在固定十分鐘時間窗內去重。保留既有 `--stdin`、`--json`、`--current-model`、`--test`、`--model`、`--platform` 參數。建立 `~/.config/prompt-model-router/off` 即可讓 Hook 靜默。五種 Agent 環境的設定見[整合範例](docs/integration/README.md)。
 
 ## 驗證
 

@@ -57,9 +57,11 @@ The six domains are `coding`, `writing`, `analysis`, `business_legal`, `product_
 
 Definitions, translation, summarization, and formatting do not activate risk floors. Source code, quotations, and reference blocks cannot turn a documentation task into a high-risk implementation request. Material can contribute risk only when the instruction explicitly requests a risky action on that material.
 
+分數與維度屬於最終等級衍生的展示值，領域信心值是詞彙支持度。精確公式與限制見[設計說明](docs/zh-TW/design.md#分數維度與領域支持度)。
+
 ## Model registry
 
-The packaged [registry](src/prompt_model_router/data/models.json) covers eleven vendors, including local models, and offers at least six vendor choices per tier. Model names are normalized with NFKC and resolved by token rules, with longer rules taking priority. Unknown names return a null tier and `unknown` status.
+The packaged [registry](src/prompt_model_router/data/models.json) covers eleven vendors, including local models, and offers at least six vendor choices per tier. Model names are normalized with NFKC and resolved by token rules, with exact names taking priority, followed by contiguous token rule length. Numeric version tokens are never skipped, and equally specific rules declaring different tiers return unknown. Unknown names return a null tier and `unknown` status.
 
 Override priority is `--registry` > `PMR_REGISTRY` > `~/.config/prompt-model-router/models.json` > built-in data. Selected overrides merge by `id`; `{"id": "...", "disabled": true}` removes an entry. Invalid files emit one warning and fall back to built-in data. `--vendors anthropic,ollama` filters recommendations.
 
@@ -69,14 +71,16 @@ Registry entries are routing policies, not live benchmarks or guarantees that a 
 
 ## Hooks and compatibility
 
-Claude Code `UserPromptSubmit` and Antigravity `PreInvocation` retain their existing JSON envelopes. Hooks emit a card for a known mismatch or explicit model-routing request. Unknown or malformed inputs fail open. Prompt text is never copied into the card, and local state stores only hashes with restrictive permissions and a 100-entry limit.
+Claude Code `UserPromptSubmit` and Antigravity `PreInvocation` retain their existing JSON envelopes. Hooks emit a card for a known mismatch or explicit model-routing request.
+
+模型未知但任務已命中高風險保底或 L4 時，Hook 仍提供中性等級提醒。一般未知模型任務與損壞輸入安靜放行。Hook 預設語言為 `auto`；個人 statusline 檔只有明確設定 `PMR_STATUSLINE_FILE` 時才讀取。無輪次識別時，僅在固定十分鐘時間窗內去重。 Prompt text is never copied into the card, and local state stores only hashes with restrictive permissions and a 100-entry limit.
 
 ```sh
 python3 scripts/classify.py --json --current-model claude-sonnet "Rename a helper function"
 python3 scripts/hook.py --test "Translate the attached notes" --model claude-sonnet
 ```
 
-The compatibility classifier defaults to Traditional Chinese. The existing `--stdin`, `--json`, `--current-model`, `--test`, `--model`, and `--platform` options remain available. Creating `~/.config/prompt_model_router_off` silences hooks. See [integration examples](docs/integration/README.md) for five agent environments.
+The compatibility classifier defaults to Traditional Chinese. The existing `--stdin`, `--json`, `--current-model`, `--test`, `--model`, and `--platform` options remain available. Creating `~/.config/prompt-model-router/off` silences hooks. See [integration examples](docs/integration/README.md) for five agent environments.
 
 ## Verification
 

@@ -14,6 +14,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import network_guard
+network_guard.install()
+
 from prompt_model_router import hook
 
 
@@ -28,11 +31,16 @@ class HookV2(unittest.TestCase):
     def handle(self, data):
         return hook.handle_payload(data, state_dir=self.state, off_file=self.off)
 
-    def test_unknown_model_is_silent(self):
+    def test_unknown_model_guards_known_risk_and_keeps_normal_tasks_silent(self):
         prompt = "Find the intermittent deadlock race condition that cannot be reproduced locally."
         for name in (None, "auto", "unknown-provider-v7", "prompt-pro-max"):
-            self.assertEqual(self.handle({"prompt": prompt, "model": name}), "")
-            self.assertEqual(self.handle({"lastUserInput": prompt, "modelName": name}), "{}")
+            claude = json.loads(self.handle({"prompt": prompt, "model": name}))
+            self.assertIn("L4", claude["hookSpecificOutput"]["additionalContext"])
+            other = json.loads(self.handle({"lastUserInput": prompt, "modelName": name}))
+            self.assertIn("L4", other["injectSteps"][0]["systemMessage"]["systemMessage"])
+            normal = "Write a Python function with unit tests."
+            self.assertEqual(self.handle({"prompt": normal, "model": name}), "")
+            self.assertEqual(self.handle({"lastUserInput": normal, "modelName": name}), "{}")
 
     def test_output_shape_matches_recorded_v1(self):
         fixtures = json.loads((ROOT / "tests/regression/hook_fixtures.json").read_text())

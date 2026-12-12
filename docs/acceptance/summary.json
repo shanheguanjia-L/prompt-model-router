@@ -1,0 +1,315 @@
+{
+  "generated_at": "2026-12-12T11:34:26.898795+00:00",
+  "branch": "feat/v2-rework",
+  "baseline": "eff2657",
+  "overall_passed": false,
+  "unit_tests": {
+    "run": 124,
+    "passed": 124,
+    "skipped": 0,
+    "waivers": 0
+  },
+  "installed_wheel_evaluation": {
+    "exact_acc": 1.0,
+    "within_one": 1.0,
+    "floor_recall": 1.0,
+    "colloquial_fp": 0,
+    "severe_under": 0,
+    "severe_over_rate": 0.0,
+    "hook_silence_acc": 1.0,
+    "lang_gap": 0.0,
+    "by_language": {
+      "zh-TW": 1.0,
+      "en": 1.0,
+      "zh-CN": 1.0,
+      "ja": 1.0
+    },
+    "domain_acc": 0.9693181818181819,
+    "by_domain": {
+      "general": 0.8714285714285714,
+      "business_legal": 1.0,
+      "coding": 0.9785714285714285,
+      "writing": 0.9724770642201835,
+      "analysis": 1.0,
+      "product_design": 1.0
+    },
+    "intent_acc": 1.0,
+    "language_acc": 1.0,
+    "hook_prompt_echo": 0,
+    "multilingual_groups": 205,
+    "multilingual_consistency": 1.0,
+    "floor_multilingual_consistency": true
+  },
+  "appendix_a": {
+    "exact_acc": 1.0,
+    "within_one": 1.0,
+    "floor_recall": 1.0,
+    "colloquial_fp": 0,
+    "severe_under": 0,
+    "severe_over_rate": 0.0,
+    "hook_silence_acc": 1.0,
+    "lang_gap": 0.0,
+    "by_language": {
+      "zh-TW": 1.0,
+      "en": 1.0,
+      "zh-CN": 1.0,
+      "ja": 1.0
+    },
+    "domain_acc": 0.9333333333333333,
+    "by_domain": {
+      "general": 0.75,
+      "business_legal": 1.0,
+      "coding": 1.0,
+      "writing": 1.0,
+      "analysis": 1.0,
+      "product_design": 1.0
+    },
+    "intent_acc": 1.0,
+    "language_acc": 1.0,
+    "hook_prompt_echo": 0,
+    "multilingual_groups": 0,
+    "multilingual_consistency": 1.0,
+    "floor_multilingual_consistency": true
+  },
+  "audit": {
+    "source": {
+      "external_imports": [],
+      "forbidden_model_literals": [],
+      "memorized_fragments": []
+    },
+    "schema": {
+      "model_count": 48,
+      "result_count": 880,
+      "errors": []
+    },
+    "docs": {
+      "english_cjk_ratio": 0.024163568773234202,
+      "readme_h2_counts": [
+        10,
+        10
+      ],
+      "errors": []
+    },
+    "i18n": {
+      "missing_keys": {
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ja": []
+      },
+      "simplified_exclusive_count": 713,
+      "traditional_exclusive_count": 712,
+      "zh_tw_contamination": [],
+      "zh_cn_contamination": [],
+      "output_samples": 1760,
+      "output_contamination": [],
+      "errors": []
+    },
+    "performance": {
+      "evaluate_runs": 1000,
+      "evaluate_p95_ms": 7.695125066675246,
+      "adversarial_seconds": [
+        0.14516666706185788,
+        0.17984841694124043,
+        0.011668332968838513
+      ],
+      "hook_cold_runs": 20,
+      "hook_cold_p95_ms": 36.408083979040384,
+      "errors": []
+    },
+    "passed": true
+  },
+  "holdout_first_run": {
+    "total": 60,
+    "passed": 43,
+    "accuracy": 0.7166666666666667,
+    "floor_hits": 19,
+    "floor_total": 30,
+    "low_risk_hits": 24,
+    "low_risk_total": 30,
+    "external_opus_blind_test": false
+  },
+  "source_sha256": {
+    "src/prompt_model_router/__init__.py": "7583777fe6accd8baddbd7cd36fdcdffeeec3e531364f053d1ae748c167abbf5",
+    "src/prompt_model_router/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "src/prompt_model_router/cli.py": "2cd656f2da4ece3ec006334040840bdfa47f53377877c6314e01c12bbdf20728",
+    "src/prompt_model_router/core.py": "a87d6b96a23327bf14ba724327947e197c04096cda4ff709440756df102ee8f6",
+    "src/prompt_model_router/data/lexicon/normalization.json": "848e981b87fff8f87bffcb809b188aa1753d888c01148b5a2fd3d67da76e9f40",
+    "src/prompt_model_router/data/lexicon/signals.json": "c6bfa2bf0f25f2c7ad8249a969695574f8c7cb65b402933f257cc4d0afcef602",
+    "src/prompt_model_router/data/models.json": "a5b4489cf7e9e5fb6d25969294dc94d1bb0a04e15db69c2e044c873905f5d8a0",
+    "src/prompt_model_router/evaluation.py": "2dc7cc30eb7b6b5b3d565b71fef200c3c00655ab7e3d953dce39ee169c2fdfed",
+    "src/prompt_model_router/hook.py": "8290d8e73184fbf0e445eb0f4fb56ee2f5a327fbed1840ba5f70a853bc989ed5",
+    "src/prompt_model_router/i18n/en.json": "29df7fbf7b69d48ee9576d6e3aa73bf14b03fc6b9dffa52b1d686ec36c81bccc",
+    "src/prompt_model_router/i18n/ja.json": "13802ae40fccf317a930dc9b9d43f90e66fa06fc2e0259017d51bf4fea3340a2",
+    "src/prompt_model_router/i18n/zh-CN.json": "5671a0d60111312d7571dea4c4fb0d1a2d353bb3e32797d5dd058479a5af6d0d",
+    "src/prompt_model_router/i18n/zh-TW.json": "1839b462ce8a9d5c583ee95e4cfbde75addaac411ac353239716320c06859371",
+    "src/prompt_model_router/i18n.py": "786d0d8a0aa488ade37eb93b6c21bc0f42b56cf362b828cb37401e125ce214fe",
+    "src/prompt_model_router/registry.py": "0320e4f0765dd82eca614f2cb9cb865d8e5b63d389131918819b78f04d1a2f1a",
+    "src/prompt_model_router/text.py": "ac3bf087b4a355be318ced64fac9b646be142a9cd93ef43f4cd1ea5e9e8fa77e"
+  },
+  "comment_only_after_holdout_lock": [
+    {
+      "file": "src/prompt_model_router/registry.py",
+      "before_sha256": "b58378e5617d5d7664eb6312853b919a6ad6d930503f6167800cf277ce6a8ca4",
+      "after_sha256": "0320e4f0765dd82eca614f2cb9cb865d8e5b63d389131918819b78f04d1a2f1a",
+      "ast_identical": true
+    },
+    {
+      "file": "src/prompt_model_router/core.py",
+      "before_sha256": "01babc0120213962d8a18415732f0730e46184afbb00ea50f6a8dcbd0351a819",
+      "after_sha256": "a87d6b96a23327bf14ba724327947e197c04096cda4ff709440756df102ee8f6",
+      "ast_identical": true
+    }
+  ],
+  "git_completed": false,
+  "git_blocker": "管理沙箱將 .git 設為唯讀；提升權限申請回覆 approval request failed。",
+  "commands": [
+    "python3 -m unittest discover -s tests -v",
+    "python3 -m unittest discover -s tests/v1_compat -v",
+    "python3 build_backend.py",
+    "python3 -m venv .venv",
+    ".venv/bin/python -m pip install --no-index --no-deps --force-reinstall dist/prompt_model_router-2.0.0-py3-none-any.whl",
+    ".venv/bin/pmr eval --golden tests/golden --stats --report /private/tmp/pmr-final-eval.json --fail-under exact=0.85,within1=0.98,floor_recall=1.0,colloquial_fp=0,hook_silence=1.0",
+    ".venv/bin/pmr eval --golden tests/appendix_a.json --report /private/tmp/pmr-final-appendix.json --fail-under exact=1.0,hook_silence=1.0,floor_recall=1.0",
+    "python3 tools/audit.py --report /private/tmp/pmr-final-audit.json",
+    "python3 tools/audit_acceptance_boundaries.py --report docs/acceptance/e-p0-08.json",
+    "git diff --check",
+    "python3 tools/audit_hook_latency.py --samples 100 --report docs/acceptance/hook-large-input-latency.json"
+  ],
+  "release_limitations": [
+    "保留集表現不足，不能宣稱全面通過或已可發布。",
+    "子代理保留集不等於外部 Claude Opus 真盲測。",
+    "未 push、未執行遠端 CI 矩陣。",
+    "維度與分數是等級衍生的展示值，非獨立評分。",
+    "evaluation.py 保留在安裝套件，以維持 pmr eval；一般分類不載入評測器或題庫。"
+  ],
+  "holdout_baseline_comparison": {
+    "baseline": "eff2657",
+    "baseline_passed": 33,
+    "current_passed": 43,
+    "total": 60,
+    "baseline_floor_hits": 8,
+    "current_floor_hits": 19,
+    "floor_total": 30,
+    "improved": 11,
+    "regressed": 1,
+    "unchanged_failures": 16,
+    "regressed_ids": [
+      "HOLDOUT-en-18"
+    ],
+    "blind_evaluation_repeated": false
+  },
+  "html_validation": {
+    "utf8_readable": true,
+    "local_links_exist": true,
+    "browser_opened": false,
+    "browser_blocker": "預設開啟器回 kLSExecutableIncorrectFormat；Safari 提升權限申請回 approval request failed。"
+  },
+  "large_input_latency": [
+    {
+      "hook_platform": "claude",
+      "scenario": "50000_character_fence_burst",
+      "includes_process_startup": false,
+      "prompt_characters": 50000,
+      "json_stdin_bytes": 56324,
+      "payload_sha256": "90b8e8879619475bfa3611f24c28238d6e536951c36a76776f524e0a43e86dbc",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 75.279666,
+      "samples": 100
+    },
+    {
+      "hook_platform": "claude",
+      "scenario": "50000_character_fence_burst",
+      "includes_process_startup": true,
+      "prompt_characters": 50000,
+      "json_stdin_bytes": 56324,
+      "payload_sha256": "90b8e8879619475bfa3611f24c28238d6e536951c36a76776f524e0a43e86dbc",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 114.865167,
+      "samples": 100
+    },
+    {
+      "hook_platform": "claude",
+      "scenario": "1MiB_json_stdin",
+      "includes_process_startup": false,
+      "prompt_characters": 1048502,
+      "json_stdin_bytes": 1048576,
+      "payload_sha256": "fe6dab529b181a4667fb7eb2c5584f1b6192bfec604fffd1665f48283882736c",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 215.428833,
+      "samples": 100
+    },
+    {
+      "hook_platform": "claude",
+      "scenario": "1MiB_json_stdin",
+      "includes_process_startup": true,
+      "prompt_characters": 1048502,
+      "json_stdin_bytes": 1048576,
+      "payload_sha256": "fe6dab529b181a4667fb7eb2c5584f1b6192bfec604fffd1665f48283882736c",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 287.037708,
+      "samples": 100
+    },
+    {
+      "hook_platform": "antigravity",
+      "scenario": "50000_character_fence_burst",
+      "includes_process_startup": false,
+      "prompt_characters": 50000,
+      "json_stdin_bytes": 56330,
+      "payload_sha256": "392b449bed1e24a4f6e7a76e2479c30e1b527c52aa9272e88968b1a809e400c8",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 76.821792,
+      "samples": 100
+    },
+    {
+      "hook_platform": "antigravity",
+      "scenario": "50000_character_fence_burst",
+      "includes_process_startup": true,
+      "prompt_characters": 50000,
+      "json_stdin_bytes": 56330,
+      "payload_sha256": "392b449bed1e24a4f6e7a76e2479c30e1b527c52aa9272e88968b1a809e400c8",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 125.143792,
+      "samples": 100
+    },
+    {
+      "hook_platform": "antigravity",
+      "scenario": "1MiB_json_stdin",
+      "includes_process_startup": false,
+      "prompt_characters": 1048496,
+      "json_stdin_bytes": 1048576,
+      "payload_sha256": "ea5f79967d35e83d7f39eb18f7cff71e413ea96ab8b373fec2e0bc720e0dbc38",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 223.555041,
+      "samples": 100
+    },
+    {
+      "hook_platform": "antigravity",
+      "scenario": "1MiB_json_stdin",
+      "includes_process_startup": true,
+      "prompt_characters": 1048496,
+      "json_stdin_bytes": 1048576,
+      "payload_sha256": "ea5f79967d35e83d7f39eb18f7cff71e413ea96ab8b373fec2e0bc720e0dbc38",
+      "prompt_exceeds_limit": false,
+      "json_exceeds_limit": false,
+      "silent_outputs": 100,
+      "p99_ms": 269.536167,
+      "samples": 100
+    }
+  ],
+  "completed_checks_at": "2026-12-12T11:39:15.752882+00:00"
+}

@@ -3,12 +3,11 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from os import PathLike
-import re
 
 from . import __version__
 from .i18n import translate
 from .registry import legacy_models, load_registry, recommendations, resolve_model, subagent_tier
-from .text import detect_language, estimate_tokens, matches, normalize, pattern, split_material
+from .text import detect_language, estimate_tokens, mask_quotes, matches, normalize, pattern, split_material
 
 DOMAINS = ("coding", "writing", "analysis", "business_legal", "product_design", "general")
 
@@ -47,7 +46,14 @@ class Result:
 
 def _intent(text: str) -> str:
     text = pattern("negated_transform").sub(" ", text)
-    if matches("chat", text):
+    risky_action = (any(matches(key, text) for key in ("production", "risk_db", "risk_auth", "risk_money"))
+                    and matches("destructive", text))
+    # 概念、翻譯或禮貌開場不能吞掉另一個明確的高風險操作子句。
+    # 只遮罩子句偵測中的引文；正式環境等強調引號仍可供風險比對。
+    outside_quotes = mask_quotes(text)
+    if matches("independent_action", outside_quotes) and (risky_action or matches("material_execute", outside_quotes)):
+        return "action"
+    if matches("chat", text) and not risky_action:
         return "chat"
     if matches("translate", text) and not matches("compound_action", text) and not matches("transform_other_action", text):
         return "translate"
@@ -55,15 +61,16 @@ def _intent(text: str) -> str:
         return "summarize"
     if matches("concept", text) and not matches("direct_edit", text):
         return "question"
-    if matches("specific_advice", text):
+    if matches("specific_advice", text) or (matches("health_safety", text) and matches("safety_action", text)):
         return "action"
     if matches("passive_question", text) and not matches("direct_edit", text) and not matches("decision", text):
         return "question"
-    if matches("action", text) or matches("decision", text):
+    if risky_action or matches("material_execute", text) or matches("action", text) or matches("decision", text):
         return "action"
     if matches("question", text) or text.endswith(("?", "？")):
         return "question"
-    return "chat" if len(text) < 24 else "question"
+    has_risk = any(matches(key, text) for key in ("production", "risk_db", "risk_auth", "risk_money", "health_safety"))
+    return "chat" if len(text) < 24 and not has_risk else "question"
 
 
 def _domain(text: str, intent: str) -> tuple[str, list[str]]:
@@ -85,6 +92,22 @@ def _domain(text: str, intent: str) -> tuple[str, list[str]]:
     return (found[0], found[1:]) if found else ("general", [])
 
 
+def _domain_confidence(text: str, selected: str, manual: bool) -> float:
+    """詞彙支持度而非校準機率；人工指定的 1.0 只表示採用指定值。"""
+    if manual:
+        return 1.0
+    evidence = {d: len({m.group(0) for m in pattern("domain_" + d).finditer(text)})
+                for d in DOMAINS[:-1]}
+    if matches("communication_task", text) or matches("public_statement", text):
+        evidence["writing"] += 1
+    if matches("light_product", text):
+        evidence["product_design"] += 1
+    if matches("vague_fix", text):
+        evidence["coding"] += 1
+    # 加一單位未辨識證據；重複相同關鍵詞不會堆高支持度。
+    return round(evidence.get(selected, 0) / (1 + sum(evidence.values())), 4)
+
+
 def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", registry=None,
              override_level=None, vendors=None) -> Result:
     if not isinstance(prompt, str):
@@ -104,19 +127,23 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
     explicit = matches("explicit_routing", text)
     inferred, secondary = _domain(text, intent)
     selected = inferred if domain == "auto" else domain
-    # 只有編輯素材本身的指示才會引用素材中的風險。
+    # 編輯、執行素材與對外聲明都會讓素材提供風險證據。
+    execute_material = intent == "action" and matches("material_execute", text)
     risk_text = text
-    if intent == "action" and (matches("material_edit", text) or matches("public_statement", text)):
+    if intent == "action" and (execute_material or matches("material_edit", text) or matches("public_statement", text)):
         risk_text += "\n" + source
+    action_text = risk_text if execute_material else text
     floors = []
-    if intent == "action" and not matches("communication_task", text):
-        if matches("risk_db", risk_text) and matches("db_action", text):
+    # 純寫信只是在描述標的；混合請求中獨立的操作仍需完整風險檢查。
+    pure_communication = matches("communication_task", text) and not matches("independent_action", text)
+    if intent == "action" and not pure_communication:
+        if matches("risk_db", risk_text) and (execute_material or matches("db_action", text)):
             floors.append("db_schema_change")
         if matches("risk_auth", risk_text) and matches("auth_action", text):
             floors.append("auth_security")
         if matches("risk_concurrency", risk_text) and matches("intermittent", risk_text) and matches("debug_action", text):
             floors.append("concurrency_heisenbug")
-        if matches("production", risk_text) and matches("destructive", text):
+        if matches("production", risk_text) and matches("destructive", action_text):
             floors.append("prod_destructive")
         if matches("risk_money", risk_text) and matches("money_action", text):
             floors.append("money_logic")
@@ -134,6 +161,8 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
             floors.append("health_safety_advice")
         if floors and matches("cross_system", text):
             floors.append("high_stakes_architecture")
+        elif matches("cross_system", text) and matches("domain_coding", text) and matches("architecture_design", text):
+            floors.append("high_stakes_architecture")
     rank = 1
     if intent == "action":
         rank = 1 if matches("light_task", text) else 2
@@ -141,6 +170,10 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
             rank = 3
     if intent == "question" and matches("explain_code", text):
         rank = 2
+    if matches("formal_proof", text):
+        rank = max(rank, 4)
+        if domain == "auto" and selected == "general":
+            selected = "analysis"
     floor_rank = 4 if any(f in floors for f in ("concurrency_heisenbug", "high_stakes_architecture")) else (3 if floors else 1)
     rank = max(rank, floor_rank)
     warnings = []
@@ -153,6 +186,8 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
         rank = max(floor_rank, requested)
     tok = estimate_tokens(raw)
     density = min(10, 1 + tok["estimated_tokens"] // 150 + tok["code_blocks"])
+    # v2 展示值：task_type、scope、reasoning、verification 依等級映射。
+    # stakes 另看保底，density 另看輸入；score 為總和裁切到最終等級區間。
     dimensions = {"task_type": (4, 13, 20, 24)[rank-1], "scope": (2, 8, 13, 19)[rank-1],
                   "reasoning": (3, 8, 16, 25)[rank-1], "stakes": 13 if floors else (1 if rank == 1 else 5),
                   "verification": (1, 3, 7, 10)[rank-1], "density": density}
@@ -181,7 +216,7 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
                   intent == "action" and rank <= 2 and matches("ambiguous", text),
                   translate(output_lang, f"thinking_{rank}"), subagent_tier(rank), legacy_models(rank, loaded),
                   translate(output_lang, f"advice_{rank}"), tok["estimated_tokens"], fit, recs, selected,
-                  .95 if selected != "general" else .8, secondary, intent, input_lang, output_lang,
+                  _domain_confidence(text, selected, domain != "auto"), secondary, intent, input_lang, output_lang,
                   warnings, explicit, reasons)
 
 

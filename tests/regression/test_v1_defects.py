@@ -6,6 +6,9 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+import network_guard
+network_guard.install()
 sys.path.insert(0, str(ROOT / "src"))
 
 

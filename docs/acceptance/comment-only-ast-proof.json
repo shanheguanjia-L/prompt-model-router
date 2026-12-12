@@ -1,0 +1,35 @@
+{
+  "parent_record": [
+    {
+      "file": "src/prompt_model_router/registry.py",
+      "before_sha256": "b58378e5617d5d7664eb6312853b919a6ad6d930503f6167800cf277ce6a8ca4",
+      "after_sha256": "0320e4f0765dd82eca614f2cb9cb865d8e5b63d389131918819b78f04d1a2f1a",
+      "ast_identical": true
+    },
+    {
+      "file": "src/prompt_model_router/core.py",
+      "before_sha256": "01babc0120213962d8a18415732f0730e46184afbb00ea50f6a8dcbd0351a819",
+      "after_sha256": "a87d6b96a23327bf14ba724327947e197c04096cda4ff709440756df102ee8f6",
+      "ast_identical": true
+    }
+  ],
+  "independent_wheel_comparison": [
+    {
+      "wheel": "dist/prompt_model_router-2.0.0-py3-none-any.whl",
+      "file": "src/prompt_model_router/core.py",
+      "wheel_sha256": "01babc0120213962d8a18415732f0730e46184afbb00ea50f6a8dcbd0351a819",
+      "matches_first_holdout_source": true,
+      "ast_identical_to_current": true,
+      "current_ast_sha256": "e85e4921d49a4ddc91ae263794f6db7365dc12cb1d7e51f5995bcd6498398769"
+    },
+    {
+      "wheel": "dist/prompt_model_router-2.0.0-py3-none-any.whl",
+      "file": "src/prompt_model_router/registry.py",
+      "wheel_sha256": "b58378e5617d5d7664eb6312853b919a6ad6d930503f6167800cf277ce6a8ca4",
+      "matches_first_holdout_source": true,
+      "ast_identical_to_current": true,
+      "current_ast_sha256": "e28f2fe672d9759ac43e80559b8daaa5cfe0d087e4b8a0612f85a8d2de8ea3c9"
+    }
+  ],
+  "method": "獨立從首評wheel讀取兩個原始Python成員；其bytes hash與首次holdout鎖定值相同，再以ast.dump(ast.parse(before)) == ast.dump(ast.parse(after))比較（不含行號屬性）。"
+}

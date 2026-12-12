@@ -62,14 +62,13 @@ def validate_schema(value, schema, location='$'):
 
 
 def source_audit():
-    imports, literals, memorized = [], [], []
-    from prompt_model_router.evaluation import load_cases
-    cases = load_cases(ROOT/'tests/golden')
-    fragments = {}
-    for case in cases:
-        prompt = case['prompt']
-        for index in range(max(0,len(prompt)-7)):
-            fragments.setdefault(prompt[index:index+8],case['id'])
+    imports, literals = [], []
+    # CI 與獨立報告共用同一掃描器，包含全部資料詞典。
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.audit_acceptance_boundaries import fixture_prompts, overlap_audit
+    cases, _ = fixture_prompts(ROOT)
+    overlap = overlap_audit(ROOT, cases)
     for path in sorted((ROOT/'src').rglob('*')):
         if not path.is_file() or '__pycache__' in path.parts:
             continue
@@ -85,13 +84,13 @@ def source_audit():
                 for name in names:
                     if name and name.split('.')[0] not in sys.stdlib_module_names | {'prompt_model_router'}:
                         imports.append(dict(file=str(path.relative_to(ROOT)),line=node.lineno,name=name))
-        if path.parent != ROOT/'src/prompt_model_router/data/lexicon':
-            seen = set()
-            for index in range(max(0,len(text)-7)):
-                fragment = text[index:index+8]
-                if fragment in fragments and fragment not in seen:
-                    memorized.append(dict(file=str(path.relative_to(ROOT)),case=fragments[fragment],fragment=fragment))
-                    seen.add(fragment)
+    memorized = []
+    for kind in ('chinese_8', 'english_3_words'):
+        for hit in overlap[kind]:
+            memorized.append({**hit, 'kind': kind, 'case': ', '.join(hit['cases'])})
+    for hit in overlap['case_id_literals']:
+        memorized.append({**hit, 'kind': 'case_id_literal', 'case': '題號字面',
+                          'fragment': hit['literal']})
     return dict(external_imports=imports,forbidden_model_literals=literals,memorized_fragments=memorized)
 
 

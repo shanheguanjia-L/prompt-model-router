@@ -8,12 +8,15 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
-DEFAULT_OFF_FILE = Path.home() / ".config" / "prompt_model_router_off"
+DEFAULT_OFF_FILE = Path.home() / ".config" / "prompt-model-router" / "off"
 DEFAULT_STATE_DIR = Path.home() / ".cache" / "prompt-model-router"
-STATUSLINE_FILE = Path.home() / ".claude" / "statusline-last.json"
+# 僅保留明確設定入口；不假定使用者裝有特定 statusline 工具。
+STATUSLINE_FILE = None
+DEDUP_WINDOW_SECONDS = 600
 MAX_PAYLOAD = 1_048_576
 _SYSTEM_TAGS = ("<system-reminder>", "<task-notification>", "<system>")
 
@@ -23,7 +26,7 @@ def _digest(value: str) -> str:
 
 
 def check_and_mark_seen(state_dir: Path, conv_id: str, prompt: str, turn_id: str = "", invocation_num: int = 0) -> bool:
-    """狀態僅保存雜湊，明確的新輪次不沿用前一輪的去重結果。"""
+    """狀態僅保存雜湊；缺少輪次 ID 時最多去重一個十分鐘時間窗。"""
     if not conv_id:
         return False
     try:
@@ -36,7 +39,9 @@ def check_and_mark_seen(state_dir: Path, conv_id: str, prompt: str, turn_id: str
             raw = json.loads(seen_file.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
                 seen = {key: value for key, value in raw.items() if isinstance(key, str) and isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", key) and re.fullmatch(r"[0-9a-f]{64}", value)}
-        key = _digest(conv_id + "\0" + turn_id)
+        # 有輪次識別時精確去重；舊平台沒有識別時，以固定時間窗限制抑制期。
+        turn = turn_id or "window:" + str(int(time.time() // DEDUP_WINDOW_SECONDS))
+        key = _digest(conv_id + "\0" + turn)
         value = _digest(prompt)
         already_seen = seen.get(key) == value and invocation_num != 1
         seen.pop(key, None)
@@ -93,12 +98,16 @@ def detect_current_model(data: dict[str, Any]) -> str | None:
                         return model
         except (OSError, ValueError):
             pass
-    try:
-        status = json.loads(STATUSLINE_FILE.read_text(encoding="utf-8"))
-        if isinstance(status, dict) and data.get("session_id") and status.get("session_id") == data["session_id"]:
-            return _model_from_record(status)
-    except (OSError, ValueError, RecursionError):
-        pass
+    statusline = os.environ.get("PMR_STATUSLINE_FILE") or STATUSLINE_FILE
+    if statusline:
+        try:
+            status = json.loads(Path(statusline).read_text(encoding="utf-8"))
+            if isinstance(status, dict) and data.get("session_id") and status.get("session_id") == data["session_id"]:
+                model = _model_from_record(status)
+                if model:
+                    return model
+        except (OSError, ValueError, RecursionError):
+            pass
     value = os.environ.get("PMR_CURRENT_MODEL")
     return value.strip() if value and value.strip() else None
 
@@ -108,15 +117,22 @@ def _translate(lang: str, key: str, **values: Any) -> str:
     return translate(lang, key, **values)
 
 
-def build_guidance(res: dict[str, Any], explicit_query: bool, platform: str) -> tuple[str, str]:
+def _needs_unknown_risk_guard(res: dict[str, Any]) -> bool:
+    fit = res.get("model_fit") or {}
+    return fit.get("tier") is None and bool(res.get("floor_reasons") or res.get("escalations") or res.get("level") == "L4")
+
+
+def build_guidance(res: dict[str, Any], explicit_query: bool) -> tuple[str, str]:
     """僅輸出分類與註冊表資料，不引用使用者素材。"""
     status = (res.get("model_fit") or {}).get("status", "unknown")
-    if not explicit_query and status not in ("underpowered", "overkill"):
+    unknown_risk = _needs_unknown_risk_guard(res)
+    if not explicit_query and status not in ("underpowered", "overkill") and not unknown_risk:
         return "", ""
     lang = res.get("output_lang", "zh-TW")
     fields = {"level": res["level"], "level_name": res["level_name"], "status": status, "thinking": res["thinking_effort"]}
     summary = _translate(lang, "hook_summary", **fields)
-    message = summary + "\n" + _translate(lang, "hook_explicit" if explicit_query else "hook_" + status)
+    key = "hook_high_risk_unknown" if unknown_risk else ("hook_explicit" if explicit_query else "hook_" + status)
+    message = summary + "\n" + _translate(lang, key, **fields)
     choices = list((res.get("models") or {}).values())
     if choices:
         message += "\n" + " | ".join(str(item) for item in choices)
@@ -124,22 +140,14 @@ def build_guidance(res: dict[str, Any], explicit_query: bool, platform: str) -> 
 
 
 def _has_prompt_echo(message: str, prompt: str) -> bool:
-    if len(prompt) < 12:
+    if len(prompt) < 12 or len(message) < 12:
         return False
-    return any(prompt[index:index + 12] in message for index in range(len(prompt) - 11))
+    return any(message[index:index + 12] in prompt for index in range(len(message) - 11))
 
 
-def is_conversational_short_reply(text: str) -> bool:
-    if not text.strip() or text.lstrip().startswith(("/",) + _SYSTEM_TAGS):
-        return True
-    from .core import evaluate
-    result = evaluate(text, lang="zh-TW").to_dict()
-    return result["intent"] == "chat" and not result.get("explicit_routing", False)
-
-
-def handle_payload(data: Any, state_dir: Path = DEFAULT_STATE_DIR, off_file: Path = DEFAULT_OFF_FILE, *, lang: str = "zh-TW", registry=None) -> str:
-    """接受任意 JSON 值；錯誤、未知模型及無錯配時均維持平台的靜默值。"""
-    is_other = isinstance(data, dict) and (data.get("hookEventName") == "PreInvocation" or "lastUserInput" in data)
+def handle_payload(data: Any, state_dir: Path = DEFAULT_STATE_DIR, off_file: Path = DEFAULT_OFF_FILE, *, lang: str = "auto", registry=None, platform: str | None = None) -> str:
+    """接受任意 JSON 值；未知模型的已知高風險任務仍提供中性提醒。"""
+    is_other = platform == "antigravity" or (isinstance(data, dict) and (data.get("hookEventName") == "PreInvocation" or "lastUserInput" in data))
     empty = "{}" if is_other else ""
     try:
         if not isinstance(data, dict) or Path(off_file).exists():
@@ -159,7 +167,7 @@ def handle_payload(data: Any, state_dir: Path = DEFAULT_STATE_DIR, off_file: Pat
         if result.get("intent") == "chat" and not explicit:
             return empty
         status = (result.get("model_fit") or {}).get("status", "unknown")
-        if not explicit and status not in ("underpowered", "overkill"):
+        if not explicit and status not in ("underpowered", "overkill") and not _needs_unknown_risk_guard(result):
             return empty
         if is_other:
             conversation = data.get("conversationId")
@@ -169,7 +177,7 @@ def handle_payload(data: Any, state_dir: Path = DEFAULT_STATE_DIR, off_file: Pat
             invocation = invocation if isinstance(invocation, int) else 0
             if check_and_mark_seen(state_dir, conversation, prompt, turn, invocation):
                 return empty
-        message, badge = build_guidance(result, explicit, "antigravity" if is_other else "claude")
+        message, badge = build_guidance(result, explicit)
         if not message:
             return empty
         if _has_prompt_echo(message, prompt):
@@ -188,21 +196,24 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--test")
     parser.add_argument("--model")
-    parser.add_argument("--lang", choices=("auto", "en", "zh-TW", "zh-CN", "ja"), default="zh-TW")
+    parser.add_argument("--lang", choices=("auto", "en", "zh-TW", "zh-CN", "ja"), default="auto")
     parser.add_argument("--registry")
     parser.add_argument("--platform", choices=("claude", "antigravity"), default="claude")
     args = parser.parse_args(argv)
+    output = "{}" if args.platform == "antigravity" else ""
     try:
         if args.test is not None:
             data = {"hookEventName": "PreInvocation", "lastUserInput": args.test, "modelName": args.model} if args.platform == "antigravity" else {"hook_event_name": "UserPromptSubmit", "prompt": args.test, "model": args.model}
         else:
             raw = sys.stdin.buffer.read(MAX_PAYLOAD + 1) if hasattr(sys.stdin, "buffer") else sys.stdin.read(MAX_PAYLOAD + 1)
             if len(raw) > MAX_PAYLOAD:
+                if output:
+                    print(output)
                 return 0
             data = json.loads(raw)
-        output = handle_payload(data, lang=args.lang, registry=args.registry)
-        if output:
-            print(output)
+        output = handle_payload(data, lang=args.lang, registry=args.registry, platform=args.platform)
     except Exception:
         pass
+    if output:
+        print(output)
     return 0

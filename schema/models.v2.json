@@ -14,7 +14,11 @@
       "required": ["exact", "tokens"],
       "properties": {
         "exact": {"type": "array", "items": {"type": "string"}},
-        "tokens": {"type": "array", "items": {"type": "string"}}
+        "tokens": {"type": "array", "items": {"type": "string"}},
+        "token_alternatives": {
+          "description": "版本或模式位置的明確替代規則；每一條均匹配相鄰完整 token，不跳過數字。",
+          "type": "array", "items": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
       }
     },
     "thinking": {
