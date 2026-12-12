@@ -92,33 +92,47 @@ def validate_registry(entries):
     return entries
 
 
-def load_registry(path=None):
-    """指定路徑、環境變數、使用者設定依序擇一，再依 id 合併內建表。"""
-    builtin = deepcopy(_builtin_document()["models"])
+@lru_cache(maxsize=8)
+def _load_merged_readonly(selected_str: str | None, mtime_ns: int, size: int):
+    builtin = _builtin_document()["models"]
+    if selected_str is None:
+        return builtin
+    overrides = _entries(json.loads(Path(selected_str).read_text(encoding="utf-8")))
+    if not isinstance(overrides, list):
+        raise ValueError("registry_not_array")
+    merged = {entry["id"]: entry for entry in builtin}
+    for change in overrides:
+        if not isinstance(change, dict) or not isinstance(change.get("id"), str):
+            raise ValueError("registry_missing_id")
+        key = change["id"]
+        if change.get("disabled") is True:
+            merged.pop(key, None)
+        else:
+            merged[key] = {**merged.get(key, {}), **change}
+    return validate_registry(list(merged.values()))
+
+
+def _load_registry_fast(path=None):
+    """唯讀快取版：依檔案路徑與 mtime/size 快取，避免高頻 evaluate 重複 deepcopy 與驗證。"""
     selected = path or os.environ.get("PMR_REGISTRY")
     if selected is None:
         user_path = Path.home() / ".config" / "prompt-model-router" / "models.json"
         selected = user_path if user_path.is_file() else None
     if selected is None:
-        return builtin
+        return _load_merged_readonly(None, 0, 0)
     try:
-        overrides = _entries(json.loads(Path(selected).read_text(encoding="utf-8")))
-        if not isinstance(overrides, list):
-            raise ValueError("registry_not_array")
-        merged = {entry["id"]: entry for entry in builtin}
-        for change in overrides:
-            if not isinstance(change, dict) or not isinstance(change.get("id"), str):
-                raise ValueError("registry_missing_id")
-            key = change["id"]
-            if change.get("disabled") is True:
-                merged.pop(key, None)
-            else:
-                merged[key] = {**merged.get(key, {}), **change}
-        return validate_registry(list(merged.values()))
+        p = Path(selected)
+        st = p.stat()
+        return _load_merged_readonly(str(p.resolve()), st.st_mtime_ns, st.st_size)
     except (OSError, ValueError, TypeError, KeyError):
         from .i18n import translate
         print("PMR: " + translate("en", "warning_registry"), file=sys.stderr)
-        return builtin
+        return _builtin_document()["models"]
+
+
+def load_registry(path=None):
+    """指定路徑、環境變數、使用者設定依序擇一，再依 id 合併內建表。"""
+    return deepcopy(_load_registry_fast(path))
 
 
 def _coerce_registry(registry):

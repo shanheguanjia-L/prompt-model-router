@@ -55,7 +55,7 @@ def fixture_prompts(root):
             identity = str(value.get("id", inherited_id or location))
             for key, item in value.items():
                 if key in PROMPT_KEYS and isinstance(item, str):
-                    prompts.append({"source": str(path.relative_to(root)),
+                    prompts.append({"source": path.relative_to(root).as_posix(),
                                     "id": identity, "location": location + "." + key,
                                     "prompt": item})
                 else:
@@ -68,7 +68,7 @@ def fixture_prompts(root):
         if path.suffix not in (".json", ".jsonl") or path.name == HOLDOUT_NAME:
             continue
         data = path.read_bytes()
-        sources[str(path.relative_to(root))] = sha256(data)
+        sources[path.relative_to(root).as_posix()] = sha256(data)
         if path.suffix == ".jsonl":
             for line, content in enumerate(data.decode("utf-8").splitlines(), 1):
                 if content.strip():
@@ -90,7 +90,7 @@ def overlap_audit(root, prompts):
     for path in sorted((root / "src").rglob("*")):
         if not path.is_file() or path.suffix not in (".py", ".json"):
             continue
-        relative = str(path.relative_to(root))
+        relative = path.relative_to(root).as_posix()
         data = path.read_bytes()
         sources[relative] = sha256(data)
         content = data.decode("utf-8")

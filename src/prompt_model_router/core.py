@@ -6,7 +6,7 @@ from os import PathLike
 
 from . import __version__
 from .i18n import translate
-from .registry import legacy_models, load_registry, recommendations, resolve_model, subagent_tier
+from .registry import _load_registry_fast, legacy_models, load_registry, recommendations, resolve_model, subagent_tier
 from .text import detect_language, estimate_tokens, mask_quotes, matches, normalize, pattern, split_material
 
 DOMAINS = ("coding", "writing", "analysis", "business_legal", "product_design", "general")
@@ -197,7 +197,7 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
         escalations.append("high_stakes_floor")
     if "concurrency_heisenbug" in floors:
         escalations.append("concurrency_heisenbug_trap")
-    loaded = load_registry(registry) if isinstance(registry, (str, PathLike)) or registry is None else registry
+    loaded = _load_registry_fast(registry) if isinstance(registry, (str, PathLike)) or registry is None else registry
     resolved = resolve_model(current_model, loaded)
     tier = resolved["tier"]
     status = "unknown"
