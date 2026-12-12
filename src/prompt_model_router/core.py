@@ -73,39 +73,41 @@ def _intent(text: str) -> str:
     return "chat" if len(text) < 24 and not has_risk else "question"
 
 
-def _domain(text: str, intent: str) -> tuple[str, list[str]]:
-    found = [d for d in DOMAINS[:-1] if matches("domain_" + d, text)]
-    if matches("communication_task", text):
-        return "writing", [d for d in found if d != "writing"]
-    if matches("light_product", text):
-        return "product_design", [d for d in found if d != "product_design"]
-    if matches("vague_fix", text):
-        return "coding", found
-    if matches("public_statement", text):
-        return "writing", [d for d in found if d != "writing"]
-    if "business_legal" in found and intent == "translate":
-        return "business_legal", [d for d in found if d != "business_legal"]
-    if intent == "summarize" and not found:
-        return "writing", []
-    if intent == "translate" and not found:
-        return "writing", []
-    return (found[0], found[1:]) if found else ("general", [])
-
-
-def _domain_confidence(text: str, selected: str, manual: bool) -> float:
-    """詞彙支持度而非校準機率；人工指定的 1.0 只表示採用指定值。"""
-    if manual:
-        return 1.0
+def _domain_and_confidence(text: str, intent: str, manual_domain: str) -> tuple[str, list[str], float]:
+    """一次掃描同時決定 domain、secondary_domains 與詞彙支持度。"""
     evidence = {d: len({m.group(0) for m in pattern("domain_" + d).finditer(text)})
                 for d in DOMAINS[:-1]}
-    if matches("communication_task", text) or matches("public_statement", text):
+    found = [d for d in DOMAINS[:-1] if evidence[d] > 0]
+    comm = matches("communication_task", text)
+    pub = matches("public_statement", text)
+    light_prod = matches("light_product", text)
+    vague = matches("vague_fix", text)
+
+    if comm:
+        inferred, secondary = "writing", [d for d in found if d != "writing"]
+    elif light_prod:
+        inferred, secondary = "product_design", [d for d in found if d != "product_design"]
+    elif vague:
+        inferred, secondary = "coding", found
+    elif pub:
+        inferred, secondary = "writing", [d for d in found if d != "writing"]
+    elif "business_legal" in found and intent == "translate":
+        inferred, secondary = "business_legal", [d for d in found if d != "business_legal"]
+    elif intent in ("summarize", "translate") and not found:
+        inferred, secondary = "writing", []
+    else:
+        inferred, secondary = (found[0], found[1:]) if found else ("general", [])
+
+    selected = inferred if manual_domain == "auto" else manual_domain
+    if manual_domain != "auto":
+        return selected, secondary, 1.0
+    if comm or pub:
         evidence["writing"] += 1
-    if matches("light_product", text):
+    if light_prod:
         evidence["product_design"] += 1
-    if matches("vague_fix", text):
+    if vague:
         evidence["coding"] += 1
-    # 加一單位未辨識證據；重複相同關鍵詞不會堆高支持度。
-    return round(evidence.get(selected, 0) / (1 + sum(evidence.values())), 4)
+    return selected, secondary, round(evidence.get(selected, 0) / (1 + sum(evidence.values())), 4)
 
 
 def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", registry=None,
@@ -125,8 +127,7 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
     output_lang = (input_lang if input_lang != "und" else "en") if lang == "auto" else lang
     intent = _intent(text)
     explicit = matches("explicit_routing", text)
-    inferred, secondary = _domain(text, intent)
-    selected = inferred if domain == "auto" else domain
+    selected, secondary, confidence = _domain_and_confidence(text, intent, domain)
     # 編輯、執行素材與對外聲明都會讓素材提供風險證據。
     execute_material = intent == "action" and matches("material_execute", text)
     risk_text = text
@@ -216,7 +217,7 @@ def evaluate(prompt: str, *, current_model=None, lang="auto", domain="auto", reg
                   intent == "action" and rank <= 2 and matches("ambiguous", text),
                   translate(output_lang, f"thinking_{rank}"), subagent_tier(rank), legacy_models(rank, loaded),
                   translate(output_lang, f"advice_{rank}"), tok["estimated_tokens"], fit, recs, selected,
-                  _domain_confidence(text, selected, domain != "auto"), secondary, intent, input_lang, output_lang,
+                  confidence, secondary, intent, input_lang, output_lang,
                   warnings, explicit, reasons)
 
 

@@ -13,13 +13,23 @@ def lexicon(name: str) -> dict:
     return json.loads(files("prompt_model_router").joinpath("data").joinpath("lexicon").joinpath(name + ".json").read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
+def _trans_table() -> dict[int, str]:
+    return str.maketrans(lexicon("normalization")["to_traditional"])
+
+
+@lru_cache(maxsize=1)
+def _traditional_chars() -> frozenset[str]:
+    return frozenset(lexicon("normalization")["to_traditional"].values())
+
+
 def normalize(text: str) -> str:
-    return unicodedata.normalize("NFKC", text).lower().translate(str.maketrans(lexicon("normalization")["to_traditional"]))
+    return unicodedata.normalize("NFKC", text).lower().translate(_trans_table())
 
 
 @lru_cache(maxsize=None)
 def pattern(key: str) -> re.Pattern:
-    return re.compile(normalize(lexicon("signals")[key]), re.I)
+    return re.compile(normalize(lexicon("signals")[key]))
 
 
 def matches(key: str, text: str) -> bool:
@@ -94,8 +104,7 @@ def detect_language(text: str) -> str:
         if latin > han * 3 and matches("english_instruction", normalize(text)):
             return "en"
         simple = sum(c in mapping for c in text)
-        traditional_chars = set(mapping.values())
-        traditional = sum(c in traditional_chars for c in text)
+        traditional = sum(c in _traditional_chars() for c in text)
         if simple > traditional:
             return "zh-CN"
         if traditional or han >= 2:
