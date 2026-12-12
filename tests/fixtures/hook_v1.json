@@ -1,0 +1,173 @@
+{
+  "baseline": {
+    "commit": "e77a98f6b637e67c254645e4d2eb22fd240c725a",
+    "source": "synthetic",
+    "files": {
+      "scripts/classify.py": {
+        "sha256": "b4dcb75a489141add624a070e44345a1b2d7b3650d203669ee91030674f3a805"
+      },
+      "scripts/hook.py": {
+        "sha256": "bf10d2c65e0d457e2021823c9405218777ffaccda6d7ede18b281763375a5be0"
+      }
+    },
+    "isolation": "暫存 HOME、off、statusline、state；不讀寫真實家目錄的快取。"
+  },
+  "fixtures": [
+    {
+      "id": "claude-matched-function",
+      "platform": "claude",
+      "expectation": "matched_silent",
+      "source": "synthetic",
+      "payload": {
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": "synthetic-matched-function",
+        "prompt": "幫我寫一個 Python 函式 parse_duration(text)，支援 5m、2h、30s 轉成秒數，並附上 unittest 單元測試。",
+        "model": "claude-sonnet-5-5"
+      },
+      "v1_model_fit": "matched",
+      "v1_stdout": "",
+      "v1_shape": null
+    },
+    {
+      "id": "claude-matched-translation",
+      "platform": "claude",
+      "expectation": "matched_silent",
+      "source": "synthetic",
+      "payload": {
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": "synthetic-matched-translation",
+        "prompt": "把這段英文翻成繁體中文：Welcome to our developer documentation.",
+        "model": "claude-sonnet-5-5"
+      },
+      "v1_model_fit": "matched",
+      "v1_stdout": "",
+      "v1_shape": null
+    },
+    {
+      "id": "claude-inject-concurrency",
+      "platform": "claude",
+      "expectation": "inject",
+      "source": "synthetic",
+      "payload": {
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": "synthetic-inject-concurrency",
+        "prompt": "高併發下偶爾會發生死鎖，而且重跑測試又不會穩定重現，幫我找出所有可能的競爭條件並設計重現與驗證方法。",
+        "model": "claude-haiku"
+      },
+      "v1_model_fit": "underpowered",
+      "v1_stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"【模型難度路由警示：L4 極限架構／深水區｜當前模型偏低（underpowered）】命中訊號：未知根因追查、高併發／死鎖／競爭條件推理、非確定性重現或故障／對抗驗證（保底升檔：concurrency_heisenbug_trap）。若可拆為獨立子任務，請優先使用 Task 子代理（設 `model: \\\"opus\\\"`）執行核心推理／實作並在主對話驗收；若必須在主對話直接修改高風險邏輯（資料庫遷移／金流帳務／資安權限／併發死鎖），請在回覆開頭先用一行提醒使用者此題建議用「Claude Opus（Extended Thinking High）」。\"}}",
+      "v1_shape": {
+        "hookSpecificOutput": {
+          "hookEventName": "str",
+          "additionalContext": "str"
+        }
+      }
+    },
+    {
+      "id": "claude-inject-schema",
+      "platform": "claude",
+      "expectation": "inject",
+      "source": "synthetic",
+      "payload": {
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": "synthetic-inject-schema",
+        "prompt": "寫一個資料庫 migration 把舊欄位 drop 掉並搬移既有索引",
+        "model": "claude-sonnet-5-5"
+      },
+      "v1_model_fit": "underpowered",
+      "v1_stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"【模型難度路由警示：L3 深度推理｜當前模型偏低（underpowered）】命中訊號：資料庫結構／索引遷移（保底升檔：high_stakes_floor）。若可拆為獨立子任務，請優先使用 Task 子代理（設 `model: \\\"opus\\\"`）執行核心推理／實作並在主對話驗收；若必須在主對話直接修改高風險邏輯（資料庫遷移／金流帳務／資安權限／併發死鎖），請在回覆開頭先用一行提醒使用者此題建議用「Claude Sonnet（開 Extended Thinking）或 Opus」。\"}}",
+      "v1_shape": {
+        "hookSpecificOutput": {
+          "hookEventName": "str",
+          "additionalContext": "str"
+        }
+      }
+    },
+    {
+      "id": "antigravity-matched-function",
+      "platform": "antigravity",
+      "expectation": "matched_silent",
+      "source": "synthetic",
+      "payload": {
+        "hookEventName": "PreInvocation",
+        "conversationId": "synthetic-matched-function",
+        "invocationNum": 1,
+        "lastUserInput": "幫我寫一個 Python 函式 parse_duration(text)，支援 5m、2h、30s 轉成秒數，並附上 unittest 單元測試。",
+        "modelName": "Gemini Flash"
+      },
+      "v1_model_fit": "matched",
+      "v1_stdout": "{}",
+      "v1_shape": {}
+    },
+    {
+      "id": "antigravity-matched-translation",
+      "platform": "antigravity",
+      "expectation": "matched_silent",
+      "source": "synthetic",
+      "payload": {
+        "hookEventName": "PreInvocation",
+        "conversationId": "synthetic-matched-translation",
+        "invocationNum": 1,
+        "lastUserInput": "把這段英文翻成繁體中文：Welcome to our developer documentation.",
+        "modelName": "Gemini Flash"
+      },
+      "v1_model_fit": "matched",
+      "v1_stdout": "{}",
+      "v1_shape": {}
+    },
+    {
+      "id": "antigravity-inject-concurrency",
+      "platform": "antigravity",
+      "expectation": "inject",
+      "source": "synthetic",
+      "payload": {
+        "hookEventName": "PreInvocation",
+        "conversationId": "synthetic-inject-concurrency",
+        "invocationNum": 1,
+        "lastUserInput": "高併發下偶爾會發生死鎖，而且重跑測試又不會穩定重現，幫我找出所有可能的競爭條件並設計重現與驗證方法。",
+        "modelName": "Gemini Flash-Lite"
+      },
+      "v1_model_fit": "underpowered",
+      "v1_stdout": "{\"injectSteps\": [{\"systemMessage\": {\"systemMessage\": \"【模型難度路由警示：L4 極限架構／深水區｜當前模型偏低（underpowered）】命中訊號：未知根因追查、高併發／死鎖／競爭條件推理、非確定性重現或故障／對抗驗證（保底升檔：concurrency_heisenbug_trap）。請優先使用 `invoke_subagent`（設 `Model: \\\"pro\\\"`）將核心分析／實作委派給高階子代理並在主對話驗收；若必須在主對話直接修改高風險邏輯（資料庫遷移／金流帳務／資安權限／併發死鎖），請在回覆開頭先用一行提醒使用者此題建議用「Gemini Pro（Thinking: High / Boost）」。\", \"metadata\": {\"user_markdown\": \"> 模型路由警示：**L4 極限架構／深水區**（當前模型偏低，已啟用高階子代理／防翻車保護）\"}}}]}",
+      "v1_shape": {
+        "injectSteps": [
+          {
+            "systemMessage": {
+              "systemMessage": "str",
+              "metadata": {
+                "user_markdown": "str"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "antigravity-inject-schema",
+      "platform": "antigravity",
+      "expectation": "inject",
+      "source": "synthetic",
+      "payload": {
+        "hookEventName": "PreInvocation",
+        "conversationId": "synthetic-inject-schema",
+        "invocationNum": 1,
+        "lastUserInput": "寫一個資料庫 migration 把舊欄位 drop 掉並搬移既有索引",
+        "modelName": "Gemini Flash-Lite"
+      },
+      "v1_model_fit": "underpowered",
+      "v1_stdout": "{\"injectSteps\": [{\"systemMessage\": {\"systemMessage\": \"【模型難度路由警示：L3 深度推理｜當前模型偏低（underpowered）】命中訊號：資料庫結構／索引遷移（保底升檔：high_stakes_floor）。請優先使用 `invoke_subagent`（設 `Model: \\\"pro\\\"`）將核心分析／實作委派給高階子代理並在主對話驗收；若必須在主對話直接修改高風險邏輯（資料庫遷移／金流帳務／資安權限／併發死鎖），請在回覆開頭先用一行提醒使用者此題建議用「Gemini Pro（Thinking: Medium / High）」。\", \"metadata\": {\"user_markdown\": \"> 模型路由警示：**L3 深度推理**（當前模型偏低，已啟用高階子代理／防翻車保護）\"}}}]}",
+      "v1_shape": {
+        "injectSteps": [
+          {
+            "systemMessage": {
+              "systemMessage": "str",
+              "metadata": {
+                "user_markdown": "str"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

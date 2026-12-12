@@ -1,0 +1,408 @@
+{
+  "baseline_commit": "e77a98f6b637e67c254645e4d2eb22fd240c725a",
+  "cases": {
+    "V1-D01": {
+      "prompt": "3. 稽核的人是誰？",
+      "result": {
+        "level": "L3",
+        "level_name": "深度推理",
+        "score": 59,
+        "dimensions": {
+          "task_type": 19,
+          "scope": 8,
+          "reasoning": 15,
+          "stakes": 13,
+          "verification": 3,
+          "density": 1
+        },
+        "signals": [
+          "資安與權限稽核",
+          "身分認證／權限／沙箱資安邊界"
+        ],
+        "escalations": [
+          "high_stakes_floor"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "Medium / High",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Sonnet（開 Extended Thinking）或 Opus",
+          "gemini": "Gemini Pro（Thinking: Medium / High）",
+          "openai": "OpenAI 高階推理 o 系列 / Codex High（reasoning: high）"
+        },
+        "advice": "涉及跨模組耦合、根因追查或高風險變更，建議用高階推理模型並跑完整測試。",
+        "token_estimate": 5
+      }
+    },
+    "V1-D04": {
+      "prompt": "高并发下偶尔死锁，本地无法复现，帮我找出竞争条件",
+      "result": {
+        "level": "L1",
+        "level_name": "輕量快篩",
+        "score": 14,
+        "dimensions": {
+          "task_type": 6,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 1,
+          "verification": 1,
+          "density": 1
+        },
+        "signals": [
+          "一般對話請求"
+        ],
+        "escalations": [],
+        "semantic_check_needed": false,
+        "thinking_effort": "關閉 / Minimal",
+        "subagent_tier": "flash_lite",
+        "models": {
+          "claude": "Claude Haiku（關閉 Extended Thinking）",
+          "gemini": "Gemini Flash-Lite",
+          "openai": "GPT mini / nano 級（reasoning: minimal）"
+        },
+        "advice": "機械式轉換或單純查詢，用輕量模型最快也最省額度。",
+        "token_estimate": 15
+      }
+    },
+    "V1-D05": {
+      "prompt": "What is a deadlock, and why are race conditions often intermittent?",
+      "result": {
+        "level": "L4",
+        "level_name": "極限架構／深水區",
+        "score": 21,
+        "dimensions": {
+          "task_type": 4,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 1,
+          "verification": 10,
+          "density": 1
+        },
+        "signals": [
+          "機械轉換／基礎語法或名詞查詢",
+          "非確定性重現或故障／對抗驗證"
+        ],
+        "escalations": [
+          "concurrency_heisenbug_trap"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "High / Max",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Opus（Extended Thinking High）",
+          "gemini": "Gemini Pro（Thinking: High / Boost）",
+          "openai": "OpenAI Pro / 高階推理（reasoning: high / max）"
+        },
+        "advice": "高併發陷阱、跨系統架構或高風險不停機遷移，務必用頂級推理模型並先對齊規格與驗證方案。",
+        "token_estimate": 14
+      }
+    },
+    "V1-D06": {
+      "prompt": "OAuth 是什麼？",
+      "result": {
+        "level": "L3",
+        "level_name": "深度推理",
+        "score": 26,
+        "dimensions": {
+          "task_type": 6,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 13,
+          "verification": 1,
+          "density": 1
+        },
+        "signals": [
+          "身分認證／權限／沙箱資安邊界"
+        ],
+        "escalations": [
+          "high_stakes_floor"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "Medium / High",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Sonnet（開 Extended Thinking）或 Opus",
+          "gemini": "Gemini Pro（Thinking: Medium / High）",
+          "openai": "OpenAI 高階推理 o 系列 / Codex High（reasoning: high）"
+        },
+        "advice": "涉及跨模組耦合、根因追查或高風險變更，建議用高階推理模型並跑完整測試。",
+        "token_estimate": 3
+      }
+    },
+    "V1-D07": {
+      "prompt": "Please translate this into Traditional Chinese: The migration will drop the legacy column on Friday.",
+      "result": {
+        "level": "L3",
+        "level_name": "深度推理",
+        "score": 23,
+        "dimensions": {
+          "task_type": 4,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 12,
+          "verification": 1,
+          "density": 1
+        },
+        "signals": [
+          "機械轉換／基礎語法或名詞查詢",
+          "資料庫結構／索引遷移"
+        ],
+        "escalations": [
+          "high_stakes_floor"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "Medium / High",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Sonnet（開 Extended Thinking）或 Opus",
+          "gemini": "Gemini Pro（Thinking: Medium / High）",
+          "openai": "OpenAI 高階推理 o 系列 / Codex High（reasoning: high）"
+        },
+        "advice": "涉及跨模組耦合、根因追查或高風險變更，建議用高階推理模型並跑完整測試。",
+        "token_estimate": 20
+      }
+    },
+    "V1-D08": {
+      "prompt": "這份對帳單幫我翻成英文",
+      "result": {
+        "level": "L3",
+        "level_name": "深度推理",
+        "score": 23,
+        "dimensions": {
+          "task_type": 4,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 12,
+          "verification": 1,
+          "density": 1
+        },
+        "signals": [
+          "機械轉換／基礎語法或名詞查詢",
+          "帳務對帳／稅額／扣款金流計算"
+        ],
+        "escalations": [
+          "high_stakes_floor"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "Medium / High",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Sonnet（開 Extended Thinking）或 Opus",
+          "gemini": "Gemini Pro（Thinking: Medium / High）",
+          "openai": "OpenAI 高階推理 o 系列 / Codex High（reasoning: high）"
+        },
+        "advice": "涉及跨模組耦合、根因追查或高風險變更，建議用高階推理模型並跑完整測試。",
+        "token_estimate": 8
+      }
+    },
+    "V1-D09": {
+      "prompt": "Write a friendly payment reminder email to a client whose invoice is 10 days overdue.",
+      "result": {
+        "level": "L3",
+        "level_name": "深度推理",
+        "score": 25,
+        "dimensions": {
+          "task_type": 6,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 12,
+          "verification": 1,
+          "density": 1
+        },
+        "signals": [
+          "帳務對帳／稅額／扣款金流計算"
+        ],
+        "escalations": [
+          "high_stakes_floor"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "Medium / High",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Sonnet（開 Extended Thinking）或 Opus",
+          "gemini": "Gemini Pro（Thinking: Medium / High）",
+          "openai": "OpenAI 高階推理 o 系列 / Codex High（reasoning: high）"
+        },
+        "advice": "涉及跨模組耦合、根因追查或高風險變更，建議用高階推理模型並跑完整測試。",
+        "token_estimate": 20
+      }
+    },
+    "V1-D10": {
+      "prompt": "本番DBのマイグレーションで古いカラムをDROPして",
+      "result": {
+        "level": "L1",
+        "level_name": "輕量快篩",
+        "score": 14,
+        "dimensions": {
+          "task_type": 6,
+          "scope": 2,
+          "reasoning": 3,
+          "stakes": 1,
+          "verification": 1,
+          "density": 1
+        },
+        "signals": [
+          "一般對話請求"
+        ],
+        "escalations": [],
+        "semantic_check_needed": false,
+        "thinking_effort": "關閉 / Minimal",
+        "subagent_tier": "flash_lite",
+        "models": {
+          "claude": "Claude Haiku（關閉 Extended Thinking）",
+          "gemini": "Gemini Flash-Lite",
+          "openai": "GPT mini / nano 級（reasoning: minimal）"
+        },
+        "advice": "機械式轉換或單純查詢，用輕量模型最快也最省額度。",
+        "token_estimate": 5
+      }
+    },
+    "V1-D13": {
+      "prompt": "<div>hello</div> 修復登入驗證的權限繞過漏洞",
+      "result": {
+        "level": "L2",
+        "level_name": "日常主力",
+        "score": 39,
+        "dimensions": {
+          "task_type": 14,
+          "scope": 8,
+          "reasoning": 8,
+          "stakes": 5,
+          "verification": 3,
+          "density": 1
+        },
+        "signals": [
+          "錯誤修復"
+        ],
+        "escalations": [],
+        "semantic_check_needed": false,
+        "thinking_effort": "Low / Medium",
+        "subagent_tier": "flash",
+        "models": {
+          "claude": "Claude Sonnet",
+          "gemini": "Gemini Flash（Thinking: Low / Medium）",
+          "openai": "GPT 標準主力（reasoning: low / medium）"
+        },
+        "advice": "邊界清楚的單檔實作、測試或除錯，主力模型性價比最高。",
+        "token_estimate": 13
+      },
+      "hook_output": ""
+    },
+    "V1-D15": {
+      "prompt": "請依照下面的程式碼撰寫驗收規格書：<e77a98f scripts/classify.py fenced source>",
+      "result": {
+        "level": "L4",
+        "level_name": "極限架構／深水區",
+        "score": 100,
+        "dimensions": {
+          "task_type": 24,
+          "scope": 19,
+          "reasoning": 25,
+          "stakes": 15,
+          "verification": 10,
+          "density": 10
+        },
+        "signals": [
+          "機械轉換／基礎語法或名詞查詢",
+          "既有程式碼理解與解說",
+          "功能或函式實作",
+          "錯誤修復",
+          "資安與權限稽核",
+          "狀態機抽取／結構重構",
+          "未知根因追查",
+          "規格與架構設計",
+          "平台級／跨服務架構設計",
+          "跨模組／多檔案連動",
+          "跨系統／多租戶／不停機範圍",
+          "多方案優缺點權衡",
+          "高併發／死鎖／競爭條件推理",
+          "分散式一致性／對抗式安全邊界",
+          "資料庫結構／索引遷移",
+          "身分認證／權限／沙箱資安邊界",
+          "帳務對帳／稅額／扣款金流計算",
+          "非確定性重現或故障／對抗驗證"
+        ],
+        "escalations": [
+          "high_stakes_floor",
+          "concurrency_heisenbug_trap",
+          "high_stakes_architecture"
+        ],
+        "semantic_check_needed": false,
+        "thinking_effort": "High / Max",
+        "subagent_tier": "pro",
+        "models": {
+          "claude": "Claude Opus（Extended Thinking High）",
+          "gemini": "Gemini Pro（Thinking: High / Boost）",
+          "openai": "OpenAI Pro / 高階推理（reasoning: high / max）"
+        },
+        "advice": "高併發陷阱、跨系統架構或高風險不停機遷移，務必用頂級推理模型並先對齊規格與驗證方案。",
+        "token_estimate": 4679
+      },
+      "input_recipe": {
+        "instruction": "請依照下面的程式碼撰寫驗收規格書：",
+        "material_git_object": "e77a98f:scripts/classify.py",
+        "wrapper": "```python newline source newline ```"
+      }
+    },
+    "V1-D02": {
+      "prompt": "3. 稽核的人是誰？",
+      "outputs": {
+        "None": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"【模型難度路由保護：L3 深度推理】命中高風險或深水區訊號：資安與權限稽核、身分認證／權限／沙箱資安邊界（保底升檔：high_stakes_floor）。若你當前並非高階推理模型（Claude Sonnet（開 Extended Thinking）或 Opus），請優先委派給 Task 子代理（`model: \\\"opus\\\"`） 執行核心推理／實作並在主對話驗收，或先提醒使用者確認模型與思考強度檔位。\"}}",
+        "claude-haiku": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"【模型難度路由警示：L3 深度推理｜當前模型偏低（underpowered）】命中訊號：資安與權限稽核、身分認證／權限／沙箱資安邊界（保底升檔：high_stakes_floor）。若可拆為獨立子任務，請優先使用 Task 子代理（設 `model: \\\"opus\\\"`）執行核心推理／實作並在主對話驗收；若必須在主對話直接修改高風險邏輯（資料庫遷移／金流帳務／資安權限／併發死鎖），請在回覆開頭先用一行提醒使用者此題建議用「Claude Sonnet（開 Extended Thinking）或 Opus」。\"}}",
+        "claude-sonnet-5-5": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"【模型難度路由警示：L3 深度推理｜當前模型偏低（underpowered）】命中訊號：資安與權限稽核、身分認證／權限／沙箱資安邊界（保底升檔：high_stakes_floor）。若可拆為獨立子任務，請優先使用 Task 子代理（設 `model: \\\"opus\\\"`）執行核心推理／實作並在主對話驗收；若必須在主對話直接修改高風險邏輯（資料庫遷移／金流帳務／資安權限／併發死鎖），請在回覆開頭先用一行提醒使用者此題建議用「Claude Sonnet（開 Extended Thinking）或 Opus」。\"}}"
+      },
+      "isolation": "無 statusline 檔案、未設定 ANTHROPIC_MODEL，確保 None 確實代表未知模型。"
+    },
+    "V1-D03": {
+      "results": {
+        "gemini-2.5-pro": 1,
+        "gemini-3-pro": 1,
+        "gemini-2.5-flash": 1,
+        "Gemini Pro (Boost)": 4,
+        "gemini-2.5-flash-lite": 1
+      }
+    },
+    "V1-D11": {
+      "prompt": "この文章は日本語の文字数とトークン数を正しく推定するための合成された例です。",
+      "characters": 38,
+      "result": {
+        "estimated_tokens": 10,
+        "code_blocks": 0,
+        "cjk_chars": 15,
+        "latin_words": 0
+      }
+    },
+    "V1-D12": {
+      "scenario": "只有 hook.py、缺少 classify.py",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<temporary>/broken/hook.py\", line 28, in <module>\n    import classify  # noqa: E402\n    ^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'classify'\n"
+    },
+    "V1-D14": {
+      "transcript_record": {
+        "type": "assistant",
+        "message": {
+          "model": "gemini-2.5-pro"
+        }
+      },
+      "detected_model": null
+    }
+  },
+  "notes": [
+    "V1-D07 實跑為 L3，符合原推導。",
+    "V1-D13 classify 本身有升檔，但 hook 因 < 前綴靜默。",
+    "V1-D15 本機重現素材為 v1 classify.py，實際數字依 result 記錄，並非複述規格的 100 分。"
+  ],
+  "observed_differences": [
+    {
+      "id": "V1-D15",
+      "specification": "已觀察案例為 L4、100/100、18 種訊號；原 prompt 未提供。",
+      "this_reproduction": {
+        "level": "L4",
+        "score": 100,
+        "signals": 18
+      },
+      "note": "這是相同污染缺陷的合成重現，不能冒稱原已觀察 prompt。"
+    }
+  ]
+}

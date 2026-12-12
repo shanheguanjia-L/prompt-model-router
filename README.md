@@ -1,82 +1,97 @@
-# prompt-model-router（提示詞難度分級與模型路由 Skill）
+# prompt-model-router
 
-一個跨 AI CLI（Antigravity、Claude Code、Codex）共用的 Agent Skill：根據提示詞的任務型態、波及範圍、推理深度、風險爆炸半徑、驗證難度與結構密度，判定難度等級（`L1`–`L4`），給出 **Claude / Gemini / OpenAI 三家模型與思考強度檔位建議**，並在支援子代理的環境中自動分派給對應等級的模型執行。
+An offline, zero-dependency Python tool that routes prompts to four capability tiers. It separates instructions from supplied material, applies risk floors only to action requests, and stays quiet when the current model fits the task.
 
-> English summary: An agent skill and zero-dependency Python classifier that scores prompt difficulty (`L1`–`L4`) across 6 engineering dimensions with hard-escalation floors for high-stakes tasks (DB migrations, auth/security, billing/tax, intermittent concurrency bugs). Recommends matching models and thinking effort across Claude, Gemini/Antigravity, and OpenAI/Codex, or dispatches subagents at the appropriate tier.
+[Traditional Chinese guide](README.zh-TW.md) · [Design](docs/en/design.md) · [Integration](docs/integration/README.md) · [Changelog](CHANGELOG.md)
 
-## 為什麼需要它
+## Requirements
 
-日常開著 AI 寫程式常遇到兩種錯配：
+Python 3.10 or newer. Runtime, packaging, tests, and evaluation use only the standard library. No API keys, model downloads, or network services are required.
 
-1. **大砲打小鳥（Overkill）**：只是翻譯文案、CSV 轉 JSON、查一行語法，卻開著頂級推理模型燒額度與等思考。
-2. **小車拉重貨（Underpowered）**：提示詞只有短短一句「高併發下偶爾死鎖且無法重現」或「寫個 migration 刪舊欄位」，輕量模型容易低估爆炸半徑而直接動手翻車。
+## Installation
 
-本工具採用**「本機零相依評分腳本 ＋ Agent 語意脈絡覆核」雙軌制**：先由 `scripts/classify.py` 算出客觀基準分與高風險保底訊號，再由 Agent 檢查工作區實際涉及的檔案耦合度後定案。
+Build the wheel and standalone zipapp locally:
 
-## 四級難度與三家模型對照
-
-| 等級 | 分數 | 典型任務 | Claude | Gemini / Antigravity | OpenAI / Codex | 思考／推理檔位 |
-|---|---|---|---|---|---|---|
-| **L1 輕量快篩** | 0–24 | 純翻譯、格式轉換、正規表達式提取、單純語法／名詞查詢 | Haiku | Flash-Lite | mini / nano 級 | 關閉 / Minimal |
-| **L2 日常主力** | 25–49 | 單檔功能實作、明確步驟修 bug、寫單元測試、程式碼解說 | Sonnet | Flash | 標準主力 (GPT 主線) | Low / Medium |
-| **L3 深度推理** | 50–74 | 跨模組重構（3+ 檔）、未知根因追查、API／資料表設計、**高風險保底任務** | Sonnet (開思考) / Opus | Pro (Medium / High) | 高階推理 o 系列 / High | Medium / High |
-| **L4 極限架構** | 75–100 | 從零系統架構、間歇性高併發／死鎖、不停機帳務與資安遷移 | Opus (Extended Thinking) | Pro (High / Boost) | Pro / 高階推理 (High / Max) | High / Max |
-
-詳細升降檔時機見 [`references/model-matrix.md`](references/model-matrix.md)，設計規格見 [`docs/design.md`](docs/design.md)。
-
-## 單獨當 CLI 使用
-
-需要 `python3`（3.10 以上，只用標準函式庫，不連網、不需任何 API 金鑰）：
-
-```bash
-# 直接評估一句提示詞
-python3 scripts/classify.py "高併發下偶爾會發生死鎖，而且重跑測試又不會穩定重現，幫我找出競爭條件"
-
-# 輸出 JSON 並檢查與目前模型的適配度（matched / overkill / underpowered）
-python3 scripts/classify.py --json --current-model claude-haiku "寫一個資料庫 migration 把舊欄位 drop 掉"
-
-# 從標準輸入讀取多行提示詞
-cat prompt.txt | python3 scripts/classify.py --stdin
+```sh
+python3 build_backend.py
+python3 -m venv /tmp/pmr
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.0.0-py3-none-any.whl
+/tmp/pmr/bin/pmr --version
+python3 dist/pmr.pyz --version
 ```
 
-## 安裝為全域 Skill
+The project also supports `pip install .` with its standard-library PEP 517 build backend, and `pipx install` from the generated wheel when pipx is already available.
 
-把本資料夾連結到本機共用 Skills 目錄後，Antigravity、Claude Code 與 Codex 即可自動載入：
+## Command line
 
-```bash
-ln -s "$(pwd)" ~/.agents/skills/prompt-model-router
-ln -s ~/.agents/skills/prompt-model-router ~/.gemini/antigravity-cli/skills/prompt-model-router
-ln -s ~/.agents/skills/prompt-model-router ~/.claude/skills/prompt-model-router
+```sh
+pmr classify "Rename a helper function and update its tests" --json
+pmr classify "Translate the attached release notes" --lang en
+pmr classify --stdin --json < prompt.txt
+pmr models list --json
+pmr models resolve "gemini-2.5-pro" --explain
+pmr hook --test "Write a migration to remove an obsolete column" --model claude-sonnet
+pmr eval --golden tests/golden --report out/eval.json --stats
 ```
 
-在對話中可以這樣觸發：
-- **純評估**：「幫我評估這段提示詞要用什麼模型：`...`」
-- **路由執行**：「根據這題的難度選適合的模型幫我執行：`...`」
+`python -m prompt_model_router` provides the same commands. Invalid arguments exit with status 2. JSON results include `schema_version: "2.0"` and `router_version`; [the schema](schema/result.v2.json) defines the stable structure.
 
-## 全自動背景 Hook（不用打關鍵字、錯配才介入）
+## Python SDK
 
-`scripts/hook.py` 同時支援 **Antigravity (`PreInvocation`)** 與 **Claude Code (`UserPromptSubmit`)**：
+```python
+from prompt_model_router import evaluate, resolve_model, __version__
 
-- **匹配或日常短句時完全安靜**：一般回答（「好」、「繼續」）或當前模型與任務難度相符時，不輸出任何東西、零額外 Token 消耗。
-- **小車拉重貨（`underpowered`）**：自動指示主代理優先派發高階子代理（`pro` / `opus`），並在涉及高風險變更時提醒切換模型。
-- **大砲打小鳥（`overkill`）**：自動指示大批量轉換委派給輕量子代理（`flash_lite` / `haiku`），單次短答順手完成並附一行省額度提醒。
-- **隨時開關**：
-  - 暫時關閉：`touch ~/.config/prompt_model_router_off`
-  - 恢復開啟：`rm -f ~/.config/prompt_model_router_off`
-- **本機測試 Hook 行為**：
-  ```bash
-  python3 scripts/hook.py --test "高併發下偶爾死鎖且無法重現，找出競爭條件" --model claude-haiku
-  python3 scripts/hook.py --test "把這段英文翻成繁體中文：Release notes" --model "Gemini Pro (Boost)" --platform antigravity
-  ```
+result = evaluate("Rename a helper function and update its tests", lang="en")
+print(result.level)
+print(result.to_dict())
+print(resolve_model("my-local-model:32b"))
+```
 
-## 測試
+`evaluate(prompt, *, current_model=None, lang="auto", domain="auto", registry=None, override_level=None, vendors=None)` returns a dataclass. Its dictionary matches CLI JSON for the same options. A manual override cannot lower a risk floor; rejection appears in `warnings`.
 
-全部使用虛構提示詞案例、不連網：
+## Classification policy
 
-```bash
+L1 covers mechanical transformations and concepts. L2 covers routine implementation and writing. L3 covers difficult reasoning and actions with high stakes. L4 covers intermittent concurrency failures and risky changes spanning systems, tenants, or uninterrupted operation.
+
+The six domains are `coding`, `writing`, `analysis`, `business_legal`, `product_design`, and `general`. Supported interface languages are English, Traditional Chinese, Simplified Chinese, and Japanese. Automatic language selection follows the instruction segment; undetermined input falls back to English.
+
+Definitions, translation, summarization, and formatting do not activate risk floors. Source code, quotations, and reference blocks cannot turn a documentation task into a high-risk implementation request. Material can contribute risk only when the instruction explicitly requests a risky action on that material.
+
+## Model registry
+
+The packaged [registry](src/prompt_model_router/data/models.json) covers eleven vendors, including local models, and offers at least six vendor choices per tier. Model names are normalized with NFKC and resolved by token rules, with longer rules taking priority. Unknown names return a null tier and `unknown` status.
+
+Override priority is `--registry` > `PMR_REGISTRY` > `~/.config/prompt-model-router/models.json` > built-in data. Selected overrides merge by `id`; `{"id": "...", "disabled": true}` removes an entry. Invalid files emit one warning and fall back to built-in data. `--vendors anthropic,ollama` filters recommendations.
+
+Unregistered local `family:size` names use parameter counts: below 10b is L1, 10–40b is L2, and above 40b is L3. Only an explicit registry rule can grant L4. No local model server is contacted.
+
+Registry entries are routing policies, not live benchmarks or guarantees that a provider accepts a profile name as an API model ID. `verified_at` records the local policy review date. Official source URLs are reference links and were not checked over the network during this implementation. Mode suffixes such as thinking, max, and boost can identify routing profiles.
+
+## Hooks and compatibility
+
+Claude Code `UserPromptSubmit` and Antigravity `PreInvocation` retain their existing JSON envelopes. Hooks emit a card for a known mismatch or explicit model-routing request. Unknown or malformed inputs fail open. Prompt text is never copied into the card, and local state stores only hashes with restrictive permissions and a 100-entry limit.
+
+```sh
+python3 scripts/classify.py --json --current-model claude-sonnet "Rename a helper function"
+python3 scripts/hook.py --test "Translate the attached notes" --model claude-sonnet
+```
+
+The compatibility classifier defaults to Traditional Chinese. The existing `--stdin`, `--json`, `--current-model`, `--test`, `--model`, and `--platform` options remain available. Creating `~/.config/prompt_model_router_off` silences hooks. See [integration examples](docs/integration/README.md) for five agent environments.
+
+## Verification
+
+```sh
 python3 -m unittest discover -s tests -v
+pmr eval --golden tests/golden --report out/eval.json \
+  --fail-under exact=0.85,within1=0.98,floor_recall=1.0,colloquial_fp=0,hook_silence=1.0
 ```
 
-## 授權
+Fixtures use synthetic data. Evaluation reports include per-language and domain accuracy, floor recall, severe errors, colloquial false positives, and hook boundaries. A separate acceptance-party holdout is required before release. The CI matrix declares Python 3.10–3.13 across Linux, macOS, and Windows; local results do not establish that all twelve CI jobs passed. No remote PR or CI execution is implied by a local test run.
 
-MIT，見 [`LICENSE`](LICENSE)。
+## Limitations
+
+This deterministic router uses explicit linguistic rules. It cannot verify a claim inside a prompt or inspect a referenced workspace automatically. Review ambiguous tasks in context, and retain all detected risk floors. See [known release limitations](CHANGELOG.md) and the local acceptance report for unverified external checks.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

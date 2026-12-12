@@ -1,0 +1,1203 @@
+{
+  "schema_version": "2.0",
+  "subagent_tiers": {
+    "1": "flash_lite",
+    "2": "flash",
+    "3": "pro",
+    "4": "pro"
+  },
+  "models": [
+    {
+      "id": "claude-haiku",
+      "vendor": "anthropic",
+      "family": "claude",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "claude-haiku",
+          "haiku"
+        ],
+        "tokens": [
+          "claude",
+          "haiku"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+      "legacy_key": "claude",
+      "display_name": "Claude Haiku"
+    },
+    {
+      "id": "claude-sonnet",
+      "vendor": "anthropic",
+      "family": "claude",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "claude-sonnet",
+          "sonnet"
+        ],
+        "tokens": [
+          "claude",
+          "sonnet"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+      "legacy_key": "claude",
+      "display_name": "Claude Sonnet"
+    },
+    {
+      "id": "claude-sonnet-thinking",
+      "vendor": "anthropic",
+      "family": "claude",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "claude-sonnet-thinking"
+        ],
+        "tokens": [
+          "claude",
+          "sonnet",
+          "extended",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+      "legacy_key": "claude",
+      "display_name": "Claude Sonnet (Extended Thinking)"
+    },
+    {
+      "id": "claude-opus",
+      "vendor": "anthropic",
+      "family": "claude",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "claude-opus",
+          "opus"
+        ],
+        "tokens": [
+          "claude",
+          "opus"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+      "legacy_key": "claude",
+      "display_name": "Claude Opus"
+    },
+    {
+      "id": "gemini-flash-lite",
+      "vendor": "google",
+      "family": "gemini",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "gemini-flash-lite"
+        ],
+        "tokens": [
+          "gemini",
+          "flash",
+          "lite"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
+      "legacy_key": "gemini",
+      "display_name": "Gemini Flash-Lite"
+    },
+    {
+      "id": "gemini-flash",
+      "vendor": "google",
+      "family": "gemini",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "gemini-flash"
+        ],
+        "tokens": [
+          "gemini",
+          "flash"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
+      "legacy_key": "gemini",
+      "display_name": "Gemini Flash"
+    },
+    {
+      "id": "gemini-pro",
+      "vendor": "google",
+      "family": "gemini",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "gemini-pro",
+          "Gemini Pro"
+        ],
+        "tokens": [
+          "gemini",
+          "pro"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
+      "legacy_key": "gemini",
+      "display_name": "Gemini Pro"
+    },
+    {
+      "id": "gemini-pro-boost",
+      "vendor": "google",
+      "family": "gemini",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "gemini-pro-boost"
+        ],
+        "tokens": [
+          "gemini",
+          "pro",
+          "boost"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://ai.google.dev/gemini-api/docs/models",
+      "legacy_key": "gemini",
+      "display_name": "Gemini Pro (Boost)"
+    },
+    {
+      "id": "gpt-4o-mini",
+      "vendor": "openai",
+      "family": "gpt",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "gpt-4o-mini"
+        ],
+        "tokens": [
+          "gpt",
+          "4o",
+          "mini"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models",
+      "legacy_key": "openai",
+      "display_name": "GPT-4o mini"
+    },
+    {
+      "id": "gpt-4o",
+      "vendor": "openai",
+      "family": "gpt",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "gpt-4o"
+        ],
+        "tokens": [
+          "gpt",
+          "4o"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models",
+      "legacy_key": "openai",
+      "display_name": "GPT-4o"
+    },
+    {
+      "id": "o3",
+      "vendor": "openai",
+      "family": "reasoning",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "o3"
+        ],
+        "tokens": [
+          "o3"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models",
+      "legacy_key": "openai",
+      "display_name": "o3"
+    },
+    {
+      "id": "o3-pro",
+      "vendor": "openai",
+      "family": "reasoning",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "o3-pro"
+        ],
+        "tokens": [
+          "o3",
+          "pro"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models",
+      "legacy_key": "openai",
+      "display_name": "o3 Pro"
+    },
+    {
+      "id": "o4-mini",
+      "vendor": "openai",
+      "family": "reasoning",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "o4-mini"
+        ],
+        "tokens": [
+          "o4",
+          "mini"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models"
+    },
+    {
+      "id": "gpt-4.1-mini",
+      "vendor": "openai",
+      "family": "gpt",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "gpt-4.1-mini"
+        ],
+        "tokens": [
+          "gpt",
+          "4",
+          "1",
+          "mini"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models"
+    },
+    {
+      "id": "gpt-5-mini",
+      "vendor": "openai",
+      "family": "gpt",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "gpt-5-mini"
+        ],
+        "tokens": [
+          "gpt",
+          "5",
+          "mini"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.openai.com/docs/models"
+    },
+    {
+      "id": "grok-fast",
+      "vendor": "xai",
+      "family": "grok",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "grok-fast"
+        ],
+        "tokens": [
+          "grok",
+          "fast"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.x.ai/docs/models"
+    },
+    {
+      "id": "grok",
+      "vendor": "xai",
+      "family": "grok",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "grok"
+        ],
+        "tokens": [
+          "grok"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.x.ai/docs/models"
+    },
+    {
+      "id": "grok-reasoning",
+      "vendor": "xai",
+      "family": "grok",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "grok-reasoning"
+        ],
+        "tokens": [
+          "grok",
+          "reasoning"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.x.ai/docs/models"
+    },
+    {
+      "id": "grok-heavy",
+      "vendor": "xai",
+      "family": "grok",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "grok-heavy"
+        ],
+        "tokens": [
+          "grok",
+          "heavy"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.x.ai/docs/models"
+    },
+    {
+      "id": "deepseek-distill",
+      "vendor": "deepseek",
+      "family": "deepseek",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "deepseek-distill"
+        ],
+        "tokens": [
+          "deepseek",
+          "distill"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+      "id": "deepseek-chat",
+      "vendor": "deepseek",
+      "family": "deepseek",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "deepseek-chat"
+        ],
+        "tokens": [
+          "deepseek",
+          "chat"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+      "id": "deepseek-reasoner",
+      "vendor": "deepseek",
+      "family": "deepseek",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "deepseek-reasoner"
+        ],
+        "tokens": [
+          "deepseek",
+          "reasoner"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+      "id": "deepseek-reasoner-max",
+      "vendor": "deepseek",
+      "family": "deepseek",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "deepseek-reasoner-max"
+        ],
+        "tokens": [
+          "deepseek",
+          "reasoner",
+          "max"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+      "id": "deepseek-r1",
+      "vendor": "deepseek",
+      "family": "deepseek",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "deepseek-r1"
+        ],
+        "tokens": [
+          "deepseek",
+          "r1"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+      "id": "qwen-turbo",
+      "vendor": "alibaba",
+      "family": "qwen",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "qwen-turbo"
+        ],
+        "tokens": [
+          "qwen",
+          "turbo"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/models"
+    },
+    {
+      "id": "qwen-plus",
+      "vendor": "alibaba",
+      "family": "qwen",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "qwen-plus"
+        ],
+        "tokens": [
+          "qwen",
+          "plus"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/models"
+    },
+    {
+      "id": "qwen-max",
+      "vendor": "alibaba",
+      "family": "qwen",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "qwen-max"
+        ],
+        "tokens": [
+          "qwen",
+          "max"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/models"
+    },
+    {
+      "id": "qwen-max-thinking",
+      "vendor": "alibaba",
+      "family": "qwen",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "qwen-max-thinking"
+        ],
+        "tokens": [
+          "qwen",
+          "max",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/models"
+    },
+    {
+      "id": "mistral-small",
+      "vendor": "mistral",
+      "family": "mistral",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "mistral-small"
+        ],
+        "tokens": [
+          "mistral",
+          "small"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.mistral.ai/getting-started/models/models_overview/"
+    },
+    {
+      "id": "mistral-medium",
+      "vendor": "mistral",
+      "family": "mistral",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "mistral-medium"
+        ],
+        "tokens": [
+          "mistral",
+          "medium"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.mistral.ai/getting-started/models/models_overview/"
+    },
+    {
+      "id": "mistral-large",
+      "vendor": "mistral",
+      "family": "mistral",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "mistral-large"
+        ],
+        "tokens": [
+          "mistral",
+          "large"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.mistral.ai/getting-started/models/models_overview/"
+    },
+    {
+      "id": "magistral-medium-thinking",
+      "vendor": "mistral",
+      "family": "magistral",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "magistral-medium-thinking"
+        ],
+        "tokens": [
+          "magistral",
+          "medium",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.mistral.ai/getting-started/models/models_overview/"
+    },
+    {
+      "id": "llama-8b",
+      "vendor": "meta",
+      "family": "llama",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "llama-8b"
+        ],
+        "tokens": [
+          "llama",
+          "8b"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.llama.com/models/"
+    },
+    {
+      "id": "llama-70b",
+      "vendor": "meta",
+      "family": "llama",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "llama-70b"
+        ],
+        "tokens": [
+          "llama",
+          "70b"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.llama.com/models/"
+    },
+    {
+      "id": "llama-405b",
+      "vendor": "meta",
+      "family": "llama",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "llama-405b"
+        ],
+        "tokens": [
+          "llama",
+          "405b"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.llama.com/models/"
+    },
+    {
+      "id": "llama-405b-thinking",
+      "vendor": "meta",
+      "family": "llama",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "llama-405b-thinking"
+        ],
+        "tokens": [
+          "llama",
+          "405b",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://www.llama.com/models/"
+    },
+    {
+      "id": "kimi-lite",
+      "vendor": "moonshot",
+      "family": "kimi",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "kimi-lite"
+        ],
+        "tokens": [
+          "kimi",
+          "lite"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.moonshot.ai/docs/guide/kimi-k2-quickstart"
+    },
+    {
+      "id": "kimi-k2",
+      "vendor": "moonshot",
+      "family": "kimi",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "kimi-k2"
+        ],
+        "tokens": [
+          "kimi",
+          "k2"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.moonshot.ai/docs/guide/kimi-k2-quickstart"
+    },
+    {
+      "id": "kimi-k2-thinking",
+      "vendor": "moonshot",
+      "family": "kimi",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "kimi-k2-thinking"
+        ],
+        "tokens": [
+          "kimi",
+          "k2",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.moonshot.ai/docs/guide/kimi-k2-quickstart"
+    },
+    {
+      "id": "kimi-k2-thinking-max",
+      "vendor": "moonshot",
+      "family": "kimi",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "kimi-k2-thinking-max"
+        ],
+        "tokens": [
+          "kimi",
+          "k2",
+          "thinking",
+          "max"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://platform.moonshot.ai/docs/guide/kimi-k2-quickstart"
+    },
+    {
+      "id": "glm-flash",
+      "vendor": "zhipu",
+      "family": "glm",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "glm-flash"
+        ],
+        "tokens": [
+          "glm",
+          "flash"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.bigmodel.cn/cn/guide/models/text"
+    },
+    {
+      "id": "glm-air",
+      "vendor": "zhipu",
+      "family": "glm",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "glm-air"
+        ],
+        "tokens": [
+          "glm",
+          "air"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.bigmodel.cn/cn/guide/models/text"
+    },
+    {
+      "id": "glm-thinking",
+      "vendor": "zhipu",
+      "family": "glm",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "glm-thinking"
+        ],
+        "tokens": [
+          "glm",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.bigmodel.cn/cn/guide/models/text"
+    },
+    {
+      "id": "glm-thinking-max",
+      "vendor": "zhipu",
+      "family": "glm",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "glm-thinking-max"
+        ],
+        "tokens": [
+          "glm",
+          "thinking",
+          "max"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": false,
+      "verified_at": "2026-12-12",
+      "source": "https://docs.bigmodel.cn/cn/guide/models/text"
+    },
+    {
+      "id": "ollama-local:8b",
+      "vendor": "ollama",
+      "family": "local",
+      "tier": 1,
+      "match": {
+        "exact": [
+          "ollama-local:8b"
+        ],
+        "tokens": [
+          "ollama",
+          "local",
+          "8b"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "minimal"
+        ]
+      },
+      "local": true,
+      "verified_at": "2026-12-12",
+      "source": "local"
+    },
+    {
+      "id": "ollama-local:32b",
+      "vendor": "ollama",
+      "family": "local",
+      "tier": 2,
+      "match": {
+        "exact": [
+          "ollama-local:32b"
+        ],
+        "tokens": [
+          "ollama",
+          "local",
+          "32b"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "low",
+          "medium"
+        ]
+      },
+      "local": true,
+      "verified_at": "2026-12-12",
+      "source": "local"
+    },
+    {
+      "id": "ollama-local:70b",
+      "vendor": "ollama",
+      "family": "local",
+      "tier": 3,
+      "match": {
+        "exact": [
+          "ollama-local:70b"
+        ],
+        "tokens": [
+          "ollama",
+          "local",
+          "70b"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "medium",
+          "high"
+        ]
+      },
+      "local": true,
+      "verified_at": "2026-12-12",
+      "source": "local"
+    },
+    {
+      "id": "ollama-local:405b-thinking",
+      "vendor": "ollama",
+      "family": "local",
+      "tier": 4,
+      "match": {
+        "exact": [
+          "ollama-local:405b-thinking"
+        ],
+        "tokens": [
+          "ollama",
+          "local",
+          "405b",
+          "thinking"
+        ]
+      },
+      "thinking": {
+        "modes": [
+          "high",
+          "max"
+        ]
+      },
+      "local": true,
+      "verified_at": "2026-12-12",
+      "source": "local"
+    }
+  ],
+  "local_vendor": "ollama",
+  "legacy_keys": [
+    "claude",
+    "gemini",
+    "openai"
+  ]
+}

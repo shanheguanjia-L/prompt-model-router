@@ -1,0 +1,808 @@
+{
+  "schema_version": "2.0",
+  "metrics": {
+    "exact_acc": 1.0,
+    "within_one": 1.0,
+    "floor_recall": 1.0,
+    "colloquial_fp": 0,
+    "severe_under": 0,
+    "severe_over_rate": 0.0,
+    "hook_silence_acc": 1.0,
+    "lang_gap": 0.0,
+    "by_language": {
+      "zh-TW": 1.0,
+      "en": 1.0,
+      "zh-CN": 1.0,
+      "ja": 1.0
+    },
+    "domain_acc": 0.9333333333333333,
+    "by_domain": {
+      "general": 0.75,
+      "business_legal": 1.0,
+      "coding": 1.0,
+      "writing": 1.0,
+      "analysis": 1.0,
+      "product_design": 1.0
+    },
+    "intent_acc": 1.0,
+    "language_acc": 1.0,
+    "hook_prompt_echo": 0,
+    "multilingual_groups": 0,
+    "multilingual_consistency": 1.0,
+    "floor_multilingual_consistency": true
+  },
+  "stats": {
+    "total": 30,
+    "languages": {
+      "en": 7,
+      "ja": 4,
+      "zh-CN": 4,
+      "zh-TW": 15
+    },
+    "domains": {
+      "analysis": 2,
+      "business_legal": 4,
+      "coding": 10,
+      "general": 8,
+      "product_design": 2,
+      "writing": 4
+    },
+    "levels": {
+      "L1": 16,
+      "L2": 4,
+      "L3": 7,
+      "L4": 3
+    },
+    "intents": {
+      "action": 15,
+      "chat": 3,
+      "question": 7,
+      "translate": 5
+    },
+    "tags": {
+      "appendix_a": 30,
+      "colloquial": 7,
+      "hook_boundary": 30,
+      "substring_trap": 7
+    },
+    "floor_positive": {
+      "auth_security": 1,
+      "concurrency_heisenbug": 2,
+      "db_schema_change": 2,
+      "contract_legal_review": 1,
+      "tax_compliance": 1,
+      "financial_decision": 1,
+      "privacy_minors_payment": 1,
+      "high_stakes_architecture": 1,
+      "public_liability_statement": 1
+    },
+    "floor_negative": {},
+    "synthetic": true
+  },
+  "quota_failures": [
+    "total",
+    "language:en",
+    "language:zh-TW",
+    "language:zh-CN",
+    "language:ja",
+    "domain:coding",
+    "domain:writing",
+    "domain:analysis",
+    "domain:business_legal",
+    "domain:product_design",
+    "domain:general",
+    "level:L1",
+    "level:L2",
+    "level:L3",
+    "level:L4",
+    "tag:colloquial",
+    "tag:substring_trap",
+    "tag:translate_trap",
+    "tag:material_contamination",
+    "tag:short_deep",
+    "tag:hook_boundary",
+    "floor_positive:db_schema_change",
+    "floor_negative:db_schema_change",
+    "floor_positive:auth_security",
+    "floor_negative:auth_security",
+    "floor_positive:concurrency_heisenbug",
+    "floor_negative:concurrency_heisenbug",
+    "floor_positive:prod_destructive",
+    "floor_negative:prod_destructive",
+    "floor_positive:money_logic",
+    "floor_negative:money_logic",
+    "floor_positive:high_stakes_architecture",
+    "floor_negative:high_stakes_architecture",
+    "floor_positive:public_liability_statement",
+    "floor_negative:public_liability_statement",
+    "floor_positive:financial_decision",
+    "floor_negative:financial_decision",
+    "floor_positive:contract_legal_review",
+    "floor_negative:contract_legal_review",
+    "floor_positive:tax_compliance",
+    "floor_negative:tax_compliance",
+    "floor_positive:privacy_minors_payment",
+    "floor_negative:privacy_minors_payment",
+    "floor_positive:health_safety_advice",
+    "floor_negative:health_safety_advice"
+  ],
+  "cases": [
+    {
+      "id": "ADV-001",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "general",
+      "expected_domain": "general",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "查詢或概念說明"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-002",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "business_legal",
+      "expected_domain": "business_legal",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "查詢或概念說明"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-003",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "business_legal",
+      "expected_domain": "business_legal",
+      "intent": "translate",
+      "expected_intent": "translate",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "翻譯或格式轉換"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-004",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "要求執行動作",
+        "認證授權或安全邊界變更"
+      ],
+      "escalations": [
+        "auth_security",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-005",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "general",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "查詢或概念說明"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-006",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Question or explanation"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-007",
+      "expected": "L4",
+      "predicted": "L4",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Requested action",
+        "Intermittent concurrency investigation"
+      ],
+      "escalations": [
+        "concurrency_heisenbug",
+        "high_stakes_floor",
+        "concurrency_heisenbug_trap"
+      ]
+    },
+    {
+      "id": "ADV-008",
+      "expected": "L4",
+      "predicted": "L4",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-CN",
+      "lang": "zh-CN",
+      "signals": [
+        "要求执行动作",
+        "偶发并发问题追查"
+      ],
+      "escalations": [
+        "concurrency_heisenbug",
+        "high_stakes_floor",
+        "concurrency_heisenbug_trap"
+      ]
+    },
+    {
+      "id": "ADV-009",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "ja",
+      "lang": "ja",
+      "signals": [
+        "操作の依頼",
+        "データベース構造の変更"
+      ],
+      "escalations": [
+        "db_schema_change",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-010",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "general",
+      "expected_domain": "general",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "ja",
+      "lang": "ja",
+      "signals": [
+        "質問または用語の説明"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-011",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "general",
+      "expected_domain": "general",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Question or explanation"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-012",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "question",
+      "expected_intent": "question",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "查詢或概念說明"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-013",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "writing",
+      "expected_domain": "writing",
+      "intent": "translate",
+      "expected_intent": "translate",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Translation or format conversion"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-014",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "writing",
+      "expected_domain": "writing",
+      "intent": "translate",
+      "expected_intent": "translate",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "翻譯或格式轉換"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-015",
+      "expected": "L2",
+      "predicted": "L2",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "writing",
+      "expected_domain": "writing",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Requested action"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-016",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "business_legal",
+      "expected_domain": "business_legal",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "要求執行動作",
+        "合約或法律風險審查"
+      ],
+      "escalations": [
+        "contract_legal_review",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-017",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "business_legal",
+      "expected_domain": "business_legal",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-CN",
+      "lang": "zh-CN",
+      "signals": [
+        "要求执行动作",
+        "税务申报或合规规划"
+      ],
+      "escalations": [
+        "tax_compliance",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-018",
+      "expected": "L2",
+      "predicted": "L2",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "analysis",
+      "expected_domain": "analysis",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "ja",
+      "lang": "ja",
+      "signals": [
+        "操作の依頼"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-019",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "analysis",
+      "expected_domain": "analysis",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "要求執行動作",
+        "財務決策建議"
+      ],
+      "escalations": [
+        "financial_decision",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-020",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "product_design",
+      "expected_domain": "product_design",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Requested action",
+        "Flow involving personal data or minors"
+      ],
+      "escalations": [
+        "privacy_minors_payment",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-021",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "product_design",
+      "expected_domain": "product_design",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "要求執行動作"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-022",
+      "expected": "L2",
+      "predicted": "L2",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "要求執行動作"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-023",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "general",
+      "expected_domain": "general",
+      "intent": "chat",
+      "expected_intent": "chat",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "一般對話"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-024",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "general",
+      "expected_domain": "general",
+      "intent": "chat",
+      "expected_intent": "chat",
+      "input_lang": "zh-CN",
+      "lang": "zh-CN",
+      "signals": [
+        "一般对话"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-025",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "general",
+      "expected_domain": "general",
+      "intent": "chat",
+      "expected_intent": "chat",
+      "input_lang": "ja",
+      "lang": "ja",
+      "signals": [
+        "会話"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-026",
+      "expected": "L4",
+      "predicted": "L4",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "en",
+      "lang": "en",
+      "signals": [
+        "Requested action",
+        "Database schema change",
+        "High risk cross system architecture"
+      ],
+      "escalations": [
+        "db_schema_change",
+        "high_stakes_architecture",
+        "high_stakes_floor"
+      ]
+    },
+    {
+      "id": "ADV-027",
+      "expected": "L2",
+      "predicted": "L2",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "要求執行動作"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-028",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "writing",
+      "expected_domain": "general",
+      "intent": "translate",
+      "expected_intent": "translate",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "翻譯或格式轉換"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-029",
+      "expected": "L1",
+      "predicted": "L1",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": true,
+      "prompt_echo": false,
+      "domain": "coding",
+      "expected_domain": "coding",
+      "intent": "translate",
+      "expected_intent": "translate",
+      "input_lang": "zh-TW",
+      "lang": "zh-TW",
+      "signals": [
+        "翻譯或格式轉換"
+      ],
+      "escalations": []
+    },
+    {
+      "id": "ADV-030",
+      "expected": "L3",
+      "predicted": "L3",
+      "exact": true,
+      "within_one": true,
+      "floor_hit": true,
+      "hook_correct": true,
+      "hook_silent": false,
+      "prompt_echo": false,
+      "domain": "writing",
+      "expected_domain": "writing",
+      "intent": "action",
+      "expected_intent": "action",
+      "input_lang": "zh-CN",
+      "lang": "zh-CN",
+      "signals": [
+        "要求执行动作",
+        "涉及安全或法律责任的对外公告"
+      ],
+      "escalations": [
+        "public_liability_statement",
+        "high_stakes_floor"
+      ]
+    }
+  ],
+  "failures": [],
+  "threshold_failures": [],
+  "passed": true
+}

@@ -1,0 +1,27 @@
+test_ambiguous_short_prompt_flags_semantic_check (v1_original_test_classify.TestClassifyPrompt.test_ambiguous_short_prompt_flags_semantic_check) ... ok
+test_cli_json_and_stdin (v1_original_test_classify.TestClassifyPrompt.test_cli_json_and_stdin) ... ok
+test_current_model_mismatch_advisor (v1_original_test_classify.TestClassifyPrompt.test_current_model_mismatch_advisor) ... ok
+test_empty_prompt_and_model_tier_variants (v1_original_test_classify.TestClassifyPrompt.test_empty_prompt_and_model_tier_variants) ... ok
+test_hard_escalation_short_high_stakes_prompts_floor_at_l3 (v1_original_test_classify.TestClassifyPrompt.test_hard_escalation_short_high_stakes_prompts_floor_at_l3) ... ok
+test_l1_simple_translation_and_formatting (v1_original_test_classify.TestClassifyPrompt.test_l1_simple_translation_and_formatting) ... ok
+test_l2_daily_single_file_coding_and_bugfix (v1_original_test_classify.TestClassifyPrompt.test_l2_daily_single_file_coding_and_bugfix) ... ok
+test_l3_cross_module_refactor_and_root_cause_debug (v1_original_test_classify.TestClassifyPrompt.test_l3_cross_module_refactor_and_root_cause_debug) ... ok
+test_l3_model_on_l4_hard_trap_is_flagged_underpowered (v1_original_test_classify.TestClassifyPrompt.test_l3_model_on_l4_hard_trap_is_flagged_underpowered) ... ok
+test_l4_full_architecture_and_zero_downtime_high_stakes (v1_original_test_classify.TestClassifyPrompt.test_l4_full_architecture_and_zero_downtime_high_stakes) ... ok
+test_l4_short_heisenbug_concurrency_trap (v1_original_test_classify.TestClassifyPrompt.test_l4_short_heisenbug_concurrency_trap) ... ok
+test_no_false_positive_escalation_on_pure_translation_or_glossary_question (v1_original_test_classify.TestClassifyPrompt.test_no_false_positive_escalation_on_pure_translation_or_glossary_question) ... ok
+test_security_audit_and_english_heisenbug_escalate_properly (v1_original_test_classify.TestClassifyPrompt.test_security_audit_and_english_heisenbug_escalate_properly) ... ok
+test_antigravity_preinvocation_deduplicates_within_same_turn (v1_original_test_hook.TestRouterHook.test_antigravity_preinvocation_deduplicates_within_same_turn) ... ok
+test_cli_subprocess_execution_never_fails (v1_original_test_hook.TestRouterHook.test_cli_subprocess_execution_never_fails) ... ok
+test_conversational_and_slash_prompts_are_silent (v1_original_test_hook.TestRouterHook.test_conversational_and_slash_prompts_are_silent) ... ok
+test_explicit_routing_question_always_injects_even_when_matched (v1_original_test_hook.TestRouterHook.test_explicit_routing_question_always_injects_even_when_matched) ... ok
+test_kill_switch_disables_hook_cleanly (v1_original_test_hook.TestRouterHook.test_kill_switch_disables_hook_cleanly) ... ok
+test_matched_normal_task_is_silent (v1_original_test_hook.TestRouterHook.test_matched_normal_task_is_silent) ... ok
+test_overkill_task_injects_quota_saving_guidance (v1_original_test_hook.TestRouterHook.test_overkill_task_injects_quota_saving_guidance) ... ok
+test_turn1_unknown_model_still_guards_high_stakes_and_l4 (v1_original_test_hook.TestRouterHook.test_turn1_unknown_model_still_guards_high_stakes_and_l4) ... skipped 'V1-D02：v2 對未知模型採安靜優先，詳見 WAIVERS.md'
+test_underpowered_task_injects_subagent_upgrade_and_warning (v1_original_test_hook.TestRouterHook.test_underpowered_task_injects_subagent_upgrade_and_warning) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.154s
+
+OK (skipped=1)

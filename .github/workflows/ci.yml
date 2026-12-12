@@ -1,0 +1,40 @@
+name: 驗收
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+on:
+  pull_request:
+  push:
+    branches: [main, feat/v2-rework]
+jobs:
+  acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.11', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 零相依打包
+        run: python build_backend.py
+      - name: 安裝本機 wheel
+        run: python -m pip install --no-index --no-deps dist/prompt_model_router-2.0.0-py3-none-any.whl
+      - name: 全部測試與向下相容
+        run: python -m unittest discover -s tests -v
+      - name: 向下相容原始測試
+        run: python -m unittest discover -s tests/v1_compat -v
+      - name: 黃金集品質門檻
+        run: pmr eval --golden tests/golden --stats --report out/eval.json --fail-under exact=0.85,within1=0.98,floor_recall=1.0,colloquial_fp=0,hook_silence=1.0
+      - name: 附錄三十題
+        run: pmr eval --golden tests/appendix_a.json --report out/appendix.json --fail-under exact=1.0,hook_silence=1.0,floor_recall=1.0
+      - name: 標準庫、資料、效能稽核
+        run: python tools/audit.py --report out/audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.os }}-${{ matrix.python }}
+          path: out/

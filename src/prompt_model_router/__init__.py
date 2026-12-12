@@ -1,0 +1,15 @@
+"""離線提示詞路由 SDK。"""
+__version__ = "2.0.0"
+
+__all__ = ["evaluate", "resolve_model", "__version__"]
+
+
+def __getattr__(name):
+    # 延遲載入，讓 Hook 的錯誤邊界能接住核心或註冊表載入失敗。
+    if name == "evaluate":
+        from .core import evaluate
+        return evaluate
+    if name == "resolve_model":
+        from .registry import resolve_model
+        return resolve_model
+    raise AttributeError(name)

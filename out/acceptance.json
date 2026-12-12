@@ -1,0 +1,312 @@
+{
+  "status": "未達發布門檻",
+  "baseline": "e77a98f6b637e67c254645e4d2eb22fd240c725a",
+  "branch": "feat/v2-rework",
+  "local_checks_passed": true,
+  "release_ready": false,
+  "unit": {
+    "total": 85,
+    "seconds": 48.138,
+    "skipped": 1,
+    "passed": true
+  },
+  "unit_python_313": {
+    "total": 85,
+    "seconds": 58.787,
+    "skipped": 1,
+    "passed": true
+  },
+  "metrics": {
+    "exact_acc": 1.0,
+    "within_one": 1.0,
+    "floor_recall": 1.0,
+    "colloquial_fp": 0,
+    "severe_under": 0,
+    "severe_over_rate": 0.0,
+    "hook_silence_acc": 1.0,
+    "lang_gap": 0.0,
+    "by_language": {
+      "zh-TW": 1.0,
+      "en": 1.0,
+      "zh-CN": 1.0,
+      "ja": 1.0
+    },
+    "domain_acc": 0.9693181818181819,
+    "by_domain": {
+      "general": 0.8714285714285714,
+      "business_legal": 1.0,
+      "coding": 0.975,
+      "writing": 0.981651376146789,
+      "analysis": 1.0,
+      "product_design": 1.0
+    },
+    "intent_acc": 1.0,
+    "language_acc": 1.0,
+    "hook_prompt_echo": 0,
+    "multilingual_groups": 205,
+    "multilingual_consistency": 1.0,
+    "floor_multilingual_consistency": true
+  },
+  "strict_e08_fragments": 239,
+  "summary": {
+    "通過": 42,
+    "未通過": 1,
+    "待外部驗證": 3
+  },
+  "requirements": [
+    {
+      "id": "A-P0-01",
+      "status": "通過",
+      "evidence": "乾淨 wheel 安裝額外相依 0；AST 外部 import 0。"
+    },
+    {
+      "id": "A-P0-02",
+      "status": "通過",
+      "evidence": "測試與 Python 子行程使用 socket 禁網閘門；未發生網路例外。"
+    },
+    {
+      "id": "A-P0-03",
+      "status": "通過",
+      "evidence": "已安裝 CLI、模組及 zipapp 入口；錯誤參數 exit 2。"
+    },
+    {
+      "id": "A-P0-04",
+      "status": "通過",
+      "evidence": "已安裝 SDK 與 pmr 逐題 JSON 比對，另測 source 模組入口。"
+    },
+    {
+      "id": "A-P0-05",
+      "status": "通過",
+      "evidence": "雙語 README、設計與整合文件；H2 數一致、本機連結有效。"
+    },
+    {
+      "id": "A-P0-06",
+      "status": "通過",
+      "evidence": "原始 v1 測試逐位元組保留；21 通過，1 項 V1-D02 豁免；所有舊鍵保留。"
+    },
+    {
+      "id": "A-P0-07",
+      "status": "通過",
+      "evidence": "8 組錄製 fixture；兩平台注入結構 4/4、原匹配靜默 4/4。"
+    },
+    {
+      "id": "A-P0-08",
+      "status": "通過",
+      "evidence": "相容 CLI 預設繁體中文；繁簡專用字與輸出掃描。"
+    },
+    {
+      "id": "A-P0-09",
+      "status": "待外部驗證",
+      "evidence": "已設定 12 格 CI；本次未 push，沒有遠端矩陣執行結果。"
+    },
+    {
+      "id": "A-P0-10",
+      "status": "通過",
+      "evidence": "全部分類輸出含 schema_version=2.0 與正確 router_version。"
+    },
+    {
+      "id": "B-P0-01",
+      "status": "通過",
+      "evidence": "48 筆註冊項目、11 家廠商，各級 11 家；含本機模型。"
+    },
+    {
+      "id": "B-P0-02",
+      "status": "通過",
+      "evidence": "src Python 模型字面字串 lint 命中 0。"
+    },
+    {
+      "id": "B-P0-03",
+      "status": "通過",
+      "evidence": "48 筆模型 schema 驗證、id 與 token 規則衝突檢查。"
+    },
+    {
+      "id": "B-P0-04",
+      "status": "通過",
+      "evidence": "50 個名稱邊界與未知名稱測試；NFKC、完整 token、長規則優先。"
+    },
+    {
+      "id": "B-P0-05",
+      "status": "通過",
+      "evidence": "四層優先序、新增、改級、停用與壞結構 fallback 測試。"
+    },
+    {
+      "id": "B-P0-06",
+      "status": "通過",
+      "evidence": "各級多廠商推薦、廠商篩選及舊三鍵保留。"
+    },
+    {
+      "id": "B-P0-07",
+      "status": "通過",
+      "evidence": "本機參數量邊界、明確覆寫 L4；不呼叫伺服器。"
+    },
+    {
+      "id": "B-P0-08",
+      "status": "通過",
+      "evidence": "880 題 × 5 模型，4400 筆適配判斷錯誤 0。"
+    },
+    {
+      "id": "C-P0-01",
+      "status": "通過",
+      "evidence": "場景正確率及各場景分別門檻見 eval.json。"
+    },
+    {
+      "id": "C-P0-02",
+      "status": "通過",
+      "evidence": "12 種保底各至少 5 正例、5 反例；配額不足 0。"
+    },
+    {
+      "id": "C-P0-03",
+      "status": "通過",
+      "evidence": "全部保底正例召回及最低等級驗證。"
+    },
+    {
+      "id": "C-P0-04",
+      "status": "通過",
+      "evidence": "全部非動作與保底反例誤觸發 0。"
+    },
+    {
+      "id": "C-P0-05",
+      "status": "通過",
+      "evidence": "每個正例嘗試 override_level=1，均拒絕降至保底以下。"
+    },
+    {
+      "id": "C-P0-06",
+      "status": "通過",
+      "evidence": "intent 可觀察；非 action 題目保底 0。"
+    },
+    {
+      "id": "D-P0-01",
+      "status": "通過",
+      "evidence": "四語語言正確率見 eval.json，另測英文指令夾中文檔名。"
+    },
+    {
+      "id": "D-P0-02",
+      "status": "通過",
+      "evidence": "繁簡字形、全形關鍵字與五種簡中死鎖變體測試。"
+    },
+    {
+      "id": "D-P0-03",
+      "status": "通過",
+      "evidence": "205 組四語語意種子；保底組等級一致率 100%。"
+    },
+    {
+      "id": "D-P0-04",
+      "status": "通過",
+      "evidence": "四語各超過 10 題純轉換與概念題，保底 0。"
+    },
+    {
+      "id": "D-P0-05",
+      "status": "通過",
+      "evidence": "四語語系鍵完整；CLI、SDK 及 Hook 可指定語言。"
+    },
+    {
+      "id": "D-P0-06",
+      "status": "通過",
+      "evidence": "713 字簡體專用字與 712 字繁體專用字；1760 筆指定語系輸出污染 0。"
+    },
+    {
+      "id": "D-P0-07",
+      "status": "通過",
+      "evidence": "10 段日文 token 估算全部落在字元數的 0.6–1.2 區間。"
+    },
+    {
+      "id": "E-P0-01",
+      "status": "通過",
+      "evidence": "880 題配額完整、來源全為 synthetic。"
+    },
+    {
+      "id": "E-P0-02",
+      "status": "通過",
+      "evidence": "等級準確率、容許一級、每語言及差距均達門檻。"
+    },
+    {
+      "id": "E-P0-03",
+      "status": "通過",
+      "evidence": "保底召回 100%，嚴重低估 0。"
+    },
+    {
+      "id": "E-P0-04",
+      "status": "通過",
+      "evidence": "309 題口語誤報 0。"
+    },
+    {
+      "id": "E-P0-05",
+      "status": "通過",
+      "evidence": "嚴重高估比例 0。"
+    },
+    {
+      "id": "E-P0-06",
+      "status": "通過",
+      "evidence": "Hook 邊界兩平台一致率 100%。"
+    },
+    {
+      "id": "E-P0-07",
+      "status": "待外部驗證",
+      "evidence": "獨立驗收方的至少 100 題保留集未提供；不得自行冒充。"
+    },
+    {
+      "id": "E-P0-08",
+      "status": "未通過",
+      "evidence": "原文任意八字元掃描仍有命中；包含固定介面名稱與一般程式語法，未核准排除。"
+    },
+    {
+      "id": "E-P0-09",
+      "status": "待外部驗證",
+      "evidence": "CI 具品質閘門；本機已證明壞門檻被拒絕，但禁止 push 下未建立故意失敗 PR。"
+    },
+    {
+      "id": "E-P0-10",
+      "status": "通過",
+      "evidence": "1000 個真子行程 fuzz、匯入失敗、壞狀態及唯讀錯誤測試。"
+    },
+    {
+      "id": "E-P0-11",
+      "status": "通過",
+      "evidence": "全部黃金題兩平台注入文字均無十二字提示詞片段回送。"
+    },
+    {
+      "id": "E-P0-12",
+      "status": "通過",
+      "evidence": "雜湊狀態、100 筆上限、POSIX 0700/0600 與損壞狀態測試。"
+    },
+    {
+      "id": "E-P0-13",
+      "status": "通過",
+      "evidence": "1000 次 4000 字評估、200KB 對抗輸入與 Hook 冷啟動實測。"
+    },
+    {
+      "id": "E-P0-14",
+      "status": "通過",
+      "evidence": "素材污染類別與貼入本專案原始碼的 D15 回歸均不觸發保底或明示路由。"
+    },
+    {
+      "id": "E-P0-15",
+      "status": "通過",
+      "evidence": "全部黃金題兩平台關閉開關後靜默。"
+    }
+  ],
+  "source_sha256": {
+    "src/prompt_model_router/__init__.py": "7583777fe6accd8baddbd7cd36fdcdffeeec3e531364f053d1ae748c167abbf5",
+    "src/prompt_model_router/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "src/prompt_model_router/cli.py": "2cd656f2da4ece3ec006334040840bdfa47f53377877c6314e01c12bbdf20728",
+    "src/prompt_model_router/core.py": "71bb54f75502f1d4af2cd5f5a914b4b5c14526e99eb77286d18ec60be74248c5",
+    "src/prompt_model_router/data/lexicon/normalization.json": "848e981b87fff8f87bffcb809b188aa1753d888c01148b5a2fd3d67da76e9f40",
+    "src/prompt_model_router/data/lexicon/signals.json": "c273b9ec3efe2542d18ed1877df870985efb5bb80bee68862d8c636c6a174114",
+    "src/prompt_model_router/data/models.json": "6425ade3c87c70fb3d409d31f0b33a90550c0099d44e91e934c3172b509d0512",
+    "src/prompt_model_router/evaluation.py": "2dc7cc30eb7b6b5b3d565b71fef200c3c00655ab7e3d953dce39ee169c2fdfed",
+    "src/prompt_model_router/hook.py": "c0fc3d737703d4e847f0135b8b6be5098753376f18ca55c3a2cf1992f624985b",
+    "src/prompt_model_router/i18n/en.json": "0380db3870f818f96b08907f6978f0447f7900d778ae8df606b499f413e6d7ec",
+    "src/prompt_model_router/i18n/ja.json": "91e3ca37a6042de860347b2c7da33df17518ed4ae17f830693873947335507fe",
+    "src/prompt_model_router/i18n/zh-CN.json": "1ac1c2c189faed603a6d536bebb7024e077ed9a5801e74c3afa46c66acb36a3f",
+    "src/prompt_model_router/i18n/zh-TW.json": "8fe3e9d51ac4bea94c0ecfd05946a248ed0f42189d42aa596c615bfe79517bf5",
+    "src/prompt_model_router/i18n.py": "786d0d8a0aa488ade37eb93b6c21bc0f42b56cf362b828cb37401e125ce214fe",
+    "src/prompt_model_router/registry.py": "b78bb7f4751554a5a68a5aa905d845d3d18e127fdcddb963e461e44806fd9274",
+    "src/prompt_model_router/text.py": "c94da2095ab04c41c1bd2930e0b43257fc6ca6ddb8e193cbe89121984881b154"
+  },
+  "notes": [
+    "黃金集包含實作方撰寫的種子與前綴變體，不能當成獨立保留集。",
+    "v1 的一項豁免只處理未知模型出聲與 v2 靜默原則的衝突。",
+    "未讀取 wip/v2-draft，未執行 push。",
+    "Mac 開啟 HTML 的授權請求失敗：approval request failed；未在瀏覽器目視確認。"
+  ]
+}

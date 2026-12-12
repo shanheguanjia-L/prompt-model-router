@@ -1,3 +1,5 @@
+> 此文件保留 v1 歷史設計，不代表 v2 規則。v2 請見 [模型註冊表](../src/prompt_model_router/data/models.json)。
+
 # 三家主力模型與思考強度對照表（Model Matrix）
 
 這張表將任務難度等級（`L1`–`L4`）對應到 **Claude**、**Gemini / Antigravity**、**OpenAI / Codex** 三家主力模型家族與思考強度（Thinking / Reasoning Effort）檔位。當廠商推出新一代模型時，只需更新此表，無須改動主流程。

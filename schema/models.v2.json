@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "models.v2.json",
+  "title": "Model registry entry",
+  "type": "object",
+  "required": ["id", "vendor", "family", "tier", "match", "thinking", "local", "verified_at", "source"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "vendor": {"type": "string", "minLength": 1},
+    "family": {"type": "string", "minLength": 1},
+    "tier": {"type": "integer", "minimum": 1, "maximum": 4},
+    "match": {
+      "type": "object",
+      "required": ["exact", "tokens"],
+      "properties": {
+        "exact": {"type": "array", "items": {"type": "string"}},
+        "tokens": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "thinking": {
+      "type": "object",
+      "required": ["modes"],
+      "properties": {"modes": {"type": "array", "items": {"type": "string"}}}
+    },
+    "local": {"type": "boolean"},
+    "verified_at": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "source": {"type": "string", "pattern": "^(https://|local$)"},
+    "legacy_key": {"type": "string"},
+    "display_name": {"type": "string"},
+    "disabled": {"type": "boolean"}
+  }
+}
