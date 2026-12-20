@@ -198,7 +198,14 @@ def run(args):
             or any(f.is_symlink() for f in expected)
         ):
             raise ValueError("目錄有其他內容，未清除")
-        for file in files:
+        # Windows 會鎖住使用中的執行檔。先處理入口，失敗時保留全部設定以供重試。
+        try:
+            files[0].unlink()
+        except PermissionError as exc:
+            raise ValueError(
+                "無法移除啟動器，請關閉該代理的舊分頁並核對檔案權限後重試 clean"
+            ) from exc
+        for file in files[1:]:
             file.unlink()
         (root / "bin").rmdir()
         root.rmdir()

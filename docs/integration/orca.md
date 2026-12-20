@@ -90,7 +90,7 @@ python3 scripts/orca/setup.py on --agent codex
 python3 scripts/orca/setup.py remove --agent codex
 ```
 
-`off` 暫停自動選檔，仍可顯示設定。`on` 恢復。全域的 `~/.config/prompt-model-router/off` 存在時仍暫停。`remove` 還原 Orca 啟動設定並保留舊分頁需要的檔案。確認已關閉該代理的舊分頁後，再執行下列清理指令。程式不會代為關閉或偵測分頁。
+`off` 暫停自動選檔，仍可顯示設定。`on` 恢復。全域的 `~/.config/prompt-model-router/off` 存在時仍暫停。`remove` 還原 Orca 啟動設定並保留舊分頁需要的檔案。確認已關閉該代理的舊分頁後，再執行下列清理指令。程式不會代為關閉或偵測分頁。Windows 會鎖住使用中的啟動器，若清理被拒，關閉舊分頁或重啟 Orca，再執行 `clean`。
 
 ```sh
 python3 scripts/orca/setup.py clean --agent codex

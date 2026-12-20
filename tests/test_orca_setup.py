@@ -67,6 +67,11 @@ class SetupTests(unittest.TestCase):
             self.command("clean")
         self.assertTrue(other.exists())
         other.unlink()
+        with patch.object(Path, "unlink", side_effect=PermissionError):
+            with self.assertRaisesRegex(ValueError, "舊分頁"):
+                self.command("clean")
+        self.assertTrue((self.root / "config.json").exists())
+        self.assertTrue((self.root / "router.pyz").exists())
         self.command("clean")
         self.assertFalse(self.root.exists())
 

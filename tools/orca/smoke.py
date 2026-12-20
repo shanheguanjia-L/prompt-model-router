@@ -321,9 +321,7 @@ def cycle(agent, name):
         protocol(agent, platforms.launcher(root, name))
     setup(agent, "remove")
     assert "未連接 Orca" in setup(agent, "status")
-    setup(agent, "clean")
-    assert not root.exists()
-    print(agent, "已還原 Orca，已清理入口", flush=True)
+    print(agent, "已還原 Orca", flush=True)
 
 
 if __name__ == "__main__":
@@ -331,11 +329,16 @@ if __name__ == "__main__":
         root = Path(tmp).resolve()
         NODE, BACKEND, CLIENT = runtime.prepare(root)
         PROJECT = isolate(root)
+        agents = {"codex": "codex", "claude": "claude", "antigravity": "agy"}
         with server(root, [NODE, BACKEND / "orcad.js"]) as RUNTIME:
             cli("repo", "add", "--kind", "folder", "--path", PROJECT)
-            for pair in (
-                ("codex", "codex"),
-                ("claude", "claude"),
-                ("antigravity", "agy"),
-            ):
-                cycle(*pair)
+            for agent, name in agents.items():
+                cycle(agent, name)
+
+        # remove 只還原設定。先結束舊聊天，再從重開的測試服務核對落盤結果並清理。
+        with server(root, [NODE, BACKEND / "orcad.js"]) as RUNTIME:
+            for agent in agents:
+                assert "未連接 Orca" in setup(agent, "status")
+                setup(agent, "clean")
+                assert not (platforms.install_dir() / agent).exists()
+                print(agent, "重啟後已核對並清理入口", flush=True)
