@@ -37,6 +37,13 @@ def main(argv=None) -> int:
     classify.add_argument("--domain", choices=("auto", "coding", "writing", "analysis", "business_legal", "product_design", "general"), default="auto")
     classify.add_argument("--registry")
     classify.add_argument("--vendors")
+    from .effort import LEVELS, choose_effort
+    effort = commands.add_parser("effort", help="離線預覽推理等級")
+    effort.add_argument("prompt", nargs="*")
+    effort.add_argument("--stdin", action="store_true")
+    effort.add_argument("--previous", choices=LEVELS)
+    effort.add_argument("--supported", default=",".join(LEVELS), help="逗號分隔，空字串代表不支援")
+    effort.add_argument("--json", action="store_true")
     commands.add_parser("hook")
     models = commands.add_parser("models")
     model_commands = models.add_subparsers(dest="model_command", required=True)
@@ -55,6 +62,19 @@ def main(argv=None) -> int:
     evaluation.add_argument("--fail-under")
     args = parser.parse_args(arguments)
     try:
+        if args.command == "effort":
+            from dataclasses import asdict
+            if args.prompt and args.stdin:
+                parser.error("請選擇參數或標準輸入其中一種")
+            if not args.prompt and not args.stdin and sys.stdin.isatty():
+                parser.error("請提供提示詞")
+            prompt = " ".join(args.prompt) if args.prompt else sys.stdin.read(240001)
+            allowed = [value.strip() for value in args.supported.split(",") if value.strip()]
+            if any(level not in LEVELS for level in allowed):
+                parser.error("未知的推理檔位")
+            choice = choose_effort(prompt, previous=args.previous, supported=allowed)
+            _dump(asdict(choice)) if args.json else print(choice.selected or "keep")
+            return 0
         if args.command == "classify":
             if args.stdin:
                 prompt = sys.stdin.read()

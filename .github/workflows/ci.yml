@@ -5,7 +5,7 @@ env:
 on:
   pull_request:
   push:
-    branches: [main, feat/v2-rework]
+    branches: [main, feat/v2-rework, feat/orca-auto-effort]
 jobs:
   acceptance:
     strategy:
@@ -22,7 +22,7 @@ jobs:
       - name: 零相依打包
         run: python build_backend.py
       - name: 安裝本機 wheel
-        run: python -m pip install --no-index --no-deps dist/prompt_model_router-2.0.0-py3-none-any.whl
+        run: python -m pip install --no-index --no-deps dist/prompt_model_router-2.1.0rc1-py3-none-any.whl
       - name: 全部測試與向下相容
         run: python -m unittest discover -s tests -v
       - name: 向下相容原始測試

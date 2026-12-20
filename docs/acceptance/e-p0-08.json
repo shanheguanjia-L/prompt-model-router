@@ -313,7 +313,7 @@
   },
   "viewer_verification": {
     "html_parse": "6份HTML解析成功；相對連結缺檔0",
-    "gui_action": "open /Volumes/Hermes/projects/shanheguanjia-L/prompt-model-router/docs/acceptance/e-p0-08.html",
+    "gui_action": "open docs/acceptance/e-p0-08.html",
     "gui_result": "提升權限被拒絕：approval request failed；未完成Mac GUI目視確認"
   },
   "source_still_matches_final_holdout": true

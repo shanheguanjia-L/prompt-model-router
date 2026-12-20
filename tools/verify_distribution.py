@@ -14,11 +14,12 @@ with tempfile.TemporaryDirectory(prefix='pmr-wheel-') as d:
  packages=json.loads(subprocess.run([str(py),'-m','pip','list','--format=json','--disable-pip-version-check'],check=True,capture_output=True,text=True).stdout)
  report['packages']=packages;report['extra_dependencies']=sum(p['name'].lower() not in ('pip','setuptools','prompt-model-router') for p in packages)
  environment={**os.environ,'PYTHONPATH':str(root/'tests/offline')}
- commands=[['--version'],['classify','Write a short welcome email.','--json'],['hook','--test','Write a short welcome email.','--model','claude-sonnet-5-5'],['models','list','--json'],['models','resolve','gemini-2.5-pro','--explain'],['eval','--golden',str(root/'tests/golden'),'--report',str(root/'out/eval.json'),'--stats','--fail-under','exact=0.85,within1=0.98,floor_recall=1.0,colloquial_fp=0,hook_silence=1.0'],['eval','--golden',str(root/'tests/appendix_a.json'),'--report',str(root/'out/appendix.json'),'--fail-under','exact=1.0,hook_silence=1.0,floor_recall=1.0']]
+ commands=[['--version'],['effort','新增單元測試','--supported','low,medium,high','--json'],['classify','Write a short welcome email.','--json'],['hook','--test','Write a short welcome email.','--model','claude-sonnet-5-5'],['models','list','--json'],['models','resolve','gemini-2.5-pro','--explain'],['eval','--golden',str(root/'tests/golden'),'--report',str(root/'out/eval.json'),'--stats','--fail-under','exact=0.85,within1=0.98,floor_recall=1.0,colloquial_fp=0,hook_silence=1.0'],['eval','--golden',str(root/'tests/appendix_a.json'),'--report',str(root/'out/appendix.json'),'--fail-under','exact=1.0,hook_silence=1.0,floor_recall=1.0']]
  report['commands']=[]
  for arguments in commands:
   completed=subprocess.run([str(cli),*arguments],cwd=d,env=environment,capture_output=True,text=True)
-  report['commands'].append({'args':arguments,'exit_code':completed.returncode,'stderr':completed.stderr})
+  public_args=[a.replace(str(root)+os.sep,'') for a in arguments]
+  report['commands'].append({'args':public_args,'exit_code':completed.returncode,'stderr':completed.stderr})
   if completed.returncode:print(arguments,completed.stderr,completed.stdout);raise SystemExit(1)
  wrong=subprocess.run([str(cli),'bad-command'],capture_output=True,text=True,cwd=d,env=environment);report['invalid_argument_exit']=wrong.returncode
  a=subprocess.run([str(cli),'classify','Write a short welcome email.','--json'],capture_output=True,text=True,cwd=d,env=environment,check=True)

@@ -4,6 +4,7 @@ These examples call local scripts. Replace `/path/to/prompt-model-router` with t
 
 下列範例僅執行本機腳本。請把 `/path/to/prompt-model-router` 換成實際路徑；Hook 由平台透過標準輸入傳入 JSON，不需設定模型 API。
 
+- [Orca 原生聊天自動選檔與回覆標籤](orca.md)（Linux 選用整合）
 - [Claude Code](claude-code.md)
 - [Antigravity](antigravity.md)
 - [Codex](codex.md)

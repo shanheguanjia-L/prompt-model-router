@@ -9,7 +9,7 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2.0.0"
+VERSION = "2.1.0rc1"
 DIST_INFO = "prompt_model_router-" + VERSION + ".dist-info"
 
 
@@ -64,7 +64,7 @@ def build_sdist(sdist_directory, config_settings=None):
     destination.mkdir(parents=True, exist_ok=True)
     filename = "prompt_model_router-" + VERSION + ".tar.gz"
     with tarfile.open(destination / filename, "w:gz") as archive:
-        for name in ("src", "schema", "docs", "scripts", "tests", "tools", "pyproject.toml", "build_backend.py", "README.md", "README.zh-TW.md", "CHANGELOG.md", "LICENSE"):
+        for name in ("src", "schema", "docs", "scripts", "tests", "tools", "pyproject.toml", "build_backend.py", "README.md", "README.zh-TW.md", "CHANGELOG.md", "LICENSE", "SKILL.md", "references"):
             archive.add(ROOT / name, arcname="prompt_model_router-" + VERSION + "/" + name,
                         filter=lambda item: None if "__pycache__" in item.name or item.name.endswith(".pyc") else item)
     return filename

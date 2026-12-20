@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def hardware():
     result = {"os": platform.platform(), "architecture": platform.machine(),
-              "python": sys.version, "python_executable": sys.executable,
+              "python": sys.version, "python_executable": Path(sys.executable).name,
               "logical_cpus": os.cpu_count()}
     if sys.platform == "darwin":
         for key in ("hw.model", "machdep.cpu.brand_string", "hw.memsize"):

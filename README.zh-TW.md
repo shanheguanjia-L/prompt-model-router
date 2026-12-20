@@ -2,7 +2,11 @@
 
 本機執行、零外部相依的 Python 提示詞路由工具。依任務需求分成四級，區分指令與素材，只對真正要求動作的高風險任務套用保底；目前模型適合任務時，Hook 保持靜默。
 
-[英文主頁](README.md) · [設計說明](docs/zh-TW/design.md) · [整合說明](docs/integration/README.md) · [變更紀錄](CHANGELOG.md)
+[英文主頁](README.md) · [Orca](docs/integration/orca.md) · [設計說明](docs/zh-TW/design.md) · [整合說明](docs/integration/README.md) · [變更紀錄](CHANGELOG.md)
+
+## 推理等級預覽
+
+`pmr effort` 可以在本機判斷一題需要的推理等級，再按可選上限調整。例如「除錯偶發死鎖」建議 Extra High，若模型只到 High，會同時列出兩個值。[Orca 選用整合](docs/integration/orca.md) 可在 Linux 原生聊天自動選檔並顯示已確認的代理設定。
 
 ## 執行需求
 
@@ -15,7 +19,7 @@ Python 3.10 以上。執行、打包、測試與評測只使用標準函式庫�
 ```sh
 python3 build_backend.py
 python3 -m venv /tmp/pmr
-/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.0.0-py3-none-any.whl
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc1-py3-none-any.whl
 /tmp/pmr/bin/pmr --version
 python3 dist/pmr.pyz --version
 ```
@@ -25,6 +29,7 @@ python3 dist/pmr.pyz --version
 ## 命令列
 
 ```sh
+pmr effort "除錯偶發死鎖" --supported low,medium,high --json
 pmr classify "把函式重新命名，並更新測試" --json
 pmr classify "翻譯附上的版本說明" --lang zh-TW
 pmr classify --stdin --json < prompt.txt

@@ -4,7 +4,7 @@
     "os": "macOS-27.2.1-arm64-arm-64bit",
     "architecture": "arm64",
     "python": "3.11.15 (main, Mar  3 2026, 15:47:15) [Clang 21.1.4 ]",
-    "python_executable": "/Users/gqt/.browser-use-env/bin/python3",
+    "python_executable": "python3",
     "logical_cpus": 10,
     "hw.model": "無法讀取",
     "machdep.cpu.brand_string": "無法讀取",
