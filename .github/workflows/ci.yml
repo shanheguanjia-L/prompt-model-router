@@ -24,7 +24,7 @@ jobs:
       - name: 零相依打包
         run: python build_backend.py
       - name: 安裝本機 wheel
-        run: python -m pip install --no-index --no-deps dist/prompt_model_router-2.1.0rc2-py3-none-any.whl
+        run: python -m pip install --no-index --no-deps dist/prompt_model_router-2.1.0-py3-none-any.whl
       - name: 全部測試與向下相容
         run: python -m unittest discover -s tests -v
       - name: 向下相容原始測試
@@ -57,5 +57,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
-      - name: 本機 Orca 安裝、三代理跨回合測試與還原
-        run: python -u tools/orca/smoke.py
+      - name: macOS 隔離驗收
+        if: runner.os == 'macOS'
+        run: sh scripts/verify-orca.command
+      - name: Windows 隔離驗收
+        if: runner.os == 'Windows'
+        run: .\scripts\verify-orca.cmd
+      - name: Linux 隔離驗收
+        if: runner.os == 'Linux'
+        run: python -X utf8 -u tools/orca/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orca-${{ matrix.os }}
+          path: out/orca-*.html
+          if-no-files-found: error

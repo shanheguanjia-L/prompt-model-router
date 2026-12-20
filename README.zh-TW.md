@@ -10,7 +10,7 @@
 
 ## 執行需求
 
-Python 3.10 以上。執行、打包、測試與評測只使用標準函式庫，不需要 API 金鑰、模型下載或網路服務。
+Python 3.10 以上。核心路由、打包、單元測試與評測只使用標準函式庫，不需要 API 金鑰、模型下載或網路服務。選用的 Orca 整合另需 Node.js，隔離驗收會下載測試環境。
 
 ## 安裝
 
@@ -19,7 +19,7 @@ Python 3.10 以上。執行、打包、測試與評測只使用標準函式庫�
 ```sh
 python3 build_backend.py
 python3 -m venv /tmp/pmr
-/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc2-py3-none-any.whl
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0-py3-none-any.whl
 /tmp/pmr/bin/pmr --version
 python3 dist/pmr.pyz --version
 ```
@@ -93,7 +93,7 @@ pmr eval --golden tests/golden --report out/eval.json \
   --fail-under exact=0.85,within1=0.98,floor_recall=1.0,colloquial_fp=0,hook_silence=1.0
 ```
 
-全部測試資料均為合成。評測包含各語言與場景準確率、保底召回、嚴重錯誤、口語誤報與 Hook 邊界。發布前仍須由驗收方執行獨立保留集。CI 矩陣宣告 Python 3.10–3.13 搭配 Linux、macOS、Windows 共十二格；本機測試不能證明十二格全部通過，也不代表已建立遠端 PR 或執行 CI。
+全部測試資料均為合成。評測包含各語言與場景準確率、保底召回、嚴重錯誤、口語誤報與 Hook 邊界。發布前仍須由驗收方執行獨立保留集。CI 包含 Python 3.10–3.13 搭配 Linux、macOS、Windows 共十二組，以及三組 Orca 整合測試。已公開的 60 題保留集重測僅通過 43 題。外部百題盲測仍未完成，詳見[變更紀錄](CHANGELOG.md)。
 
 ## 限制
 

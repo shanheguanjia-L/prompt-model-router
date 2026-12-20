@@ -2,6 +2,12 @@
 
 本檔採用 Keep a Changelog 的版本分區方式。
 
+## [2.1.0] - 2026-12-20
+
+- 發布離線推理選檔、命令列、Python SDK 與 [Orca 原生聊天整合](docs/integration/orca.md)。整合仍屬實驗功能，支援 Codex、Claude Code 與透過 Antigravity 使用的 Gemini。
+- 新增 macOS、Windows 的隔離驗收入口。以官方 Orca 本機服務、離線測試代理核對每回合檔位與標籤、設定還原和重啟後清理。測試報告只留在本機。
+- 已公開的 60 題保留集重測通過 43 題，30 題風險保底有 19 題達標。此版本延續既有分類規則，無法保證辨識所有高風險動作。外部獨立百題盲測尚未完成。請保留人工覆核，不要以分級結果自動授權操作。
+
 ## [2.1.0rc2] 候選版
 
 - [Orca 原生聊天](docs/integration/orca.md) 支援 macOS、Windows 和 Linux。新增 Windows 執行檔入口、npm 安裝辨識、跨平台管線轉送和本機設定檔偵測。

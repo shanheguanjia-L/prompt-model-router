@@ -13,7 +13,7 @@ pmr effort "Debug an intermittent deadlock" --supported low,medium,high --json
 
 ## Requirements
 
-Python 3.10 or newer. Runtime, packaging, tests, and evaluation use only the standard library. No API keys, model downloads, or network services are required.
+Python 3.10 or newer. Core routing, packaging, unit tests, and evaluation use only the standard library. No API keys, model downloads, or network services are required.
 
 ## Installation
 
@@ -22,7 +22,7 @@ Build the wheel and standalone zipapp locally:
 ```sh
 python3 build_backend.py
 python3 -m venv /tmp/pmr
-/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc2-py3-none-any.whl
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0-py3-none-any.whl
 /tmp/pmr/bin/pmr --version
 python3 dist/pmr.pyz --version
 ```

@@ -9,7 +9,7 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2.1.0rc2"
+VERSION = "2.1.0"
 DIST_INFO = "prompt_model_router-" + VERSION + ".dist-info"
 
 

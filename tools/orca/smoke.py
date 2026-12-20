@@ -1,6 +1,9 @@
 """在獨立家目錄執行正式 orcad 和安裝器。代理回覆由離線測試程式產生。"""
 
 from contextlib import contextmanager
+from datetime import datetime, timezone
+from html import escape
+import platform
 import json
 import os
 from pathlib import Path
@@ -324,21 +327,67 @@ def cycle(agent, name):
     print(agent, "已還原 Orca", flush=True)
 
 
-if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        root = Path(tmp).resolve()
-        NODE, BACKEND, CLIENT = runtime.prepare(root)
-        PROJECT = isolate(root)
-        agents = {"codex": "codex", "claude": "claude", "antigravity": "agy"}
-        with server(root, [NODE, BACKEND / "orcad.js"]) as RUNTIME:
-            cli("repo", "add", "--kind", "folder", "--path", PROJECT)
-            for agent, name in agents.items():
-                cycle(agent, name)
+def report(location, agents, passed):
+    # 不記錄使用者名稱、主機名稱、工作目錄、聊天紀錄或登入資料。
+    folder = HERE.parents[1] / "out"
+    folder.mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc)
+    path = folder / ("orca-" + stamp.strftime("%Y%m%dT%H%M%S%fZ") + ".html")
+    info = escape(
+        " · ".join(
+            [
+                platform.system(),
+                platform.release(),
+                platform.machine(),
+                "Python " + platform.python_version(),
+            ]
+        )
+    )
+    rows = "".join(
+        f"<tr><th>{label}</th><td>{'通過' if key in passed else '未完成'}</td></tr>"
+        for key, label in (
+            ("codex", "Codex"),
+            ("claude", "Claude Code"),
+            ("antigravity", "Gemini（Antigravity）"),
+        )
+    )
+    result = "全部通過" if len(passed) == len(agents) else "驗收未完成"
+    path.write_text(
+        f"""<!doctype html><html lang="zh-TW"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Orca 整合驗收</title>
+    <style>body{{font:17px/1.6 system-ui;margin:6vh auto;padding:0 1em;max-width:44em;color:#183347}}
+    table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;padding:.7em;border-bottom:1px solid #aac2c6}}</style>
+    <h1>Orca 整合驗收 · {result}</h1><p>{location} · {info}</p><p>{stamp.isoformat(timespec="seconds")}</p>
+    <table>{rows}</table><p>每個代理須完成 {len(CASES)} 回合的選檔、標籤與手動切換測試，並於還原、重啟及清理後才算通過。</p>
+    <p>Orca 1.4.315 本機服務與離線測試代理。未測雲端模型、桌面視窗或既有帳號。執行環境標示不證明實體硬體。</p></html>""",
+        encoding="utf-8",
+    )
+    print("驗收紀錄", path, flush=True)
 
-        # remove 只還原設定。先結束舊聊天，再從重開的測試服務核對落盤結果並清理。
-        with server(root, [NODE, BACKEND / "orcad.js"]) as RUNTIME:
-            for agent in agents:
-                assert "未連接 Orca" in setup(agent, "status")
-                setup(agent, "clean")
-                assert not (platforms.install_dir() / agent).exists()
-                print(agent, "重啟後已核對並清理入口", flush=True)
+
+if __name__ == "__main__":
+    if sys.version_info < (3, 10) or not __debug__:
+        raise SystemExit("請使用 Python 3.10 以上且不要開啟最佳化模式")
+    location = "GitHub Actions" if os.getenv("GITHUB_ACTIONS") == "true" else "本機執行"
+    passed = set()
+    agents = {"codex": "codex", "claude": "claude", "antigravity": "agy"}
+    try:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = Path(tmp).resolve()
+            NODE, BACKEND, CLIENT = runtime.prepare(root)
+            PROJECT = isolate(root)
+            with server(root, [NODE, BACKEND / "orcad.js"]) as RUNTIME:
+                cli("repo", "add", "--kind", "folder", "--path", PROJECT)
+                for agent, name in agents.items():
+                    cycle(agent, name)
+
+            # remove 只還原設定。先結束舊聊天，再從重開的測試服務核對落盤結果並清理。
+            with server(root, [NODE, BACKEND / "orcad.js"]) as RUNTIME:
+                for agent in agents:
+                    assert "未連接 Orca" in setup(agent, "status")
+                    setup(agent, "clean")
+                    assert not (platforms.install_dir() / agent).exists()
+                    print(agent, "重啟後已核對並清理入口", flush=True)
+                    passed.add(agent)
+    finally:
+        report(location, agents, passed)
