@@ -22,8 +22,8 @@ class Launcher {
         return text.Append('\\', 2 * slashes).Append('"').ToString();
     }
 
-    // 無視窗的行程不一定繼承外層的管線。各方向獨立複製位元組，保留 UTF-8 與分段訊息。
-    static Thread Forward(Stream source, Stream destination, bool closeInput) {
+    // 無視窗的行程不一定繼承外層的管線。兩路輸出獨立複製位元組，保留 UTF-8 與分段訊息。
+    static Thread Forward(Stream source, Stream destination) {
         Thread worker = new Thread(delegate() {
             try {
                 byte[] buffer = new byte[16384];
@@ -36,8 +36,6 @@ class Launcher {
                 // 另一端可在任一回合結束。
             } catch (ObjectDisposedException) {
                 // 子行程已結束。
-            } finally {
-                if (closeInput) destination.Dispose();
             }
         });
         worker.IsBackground = true;
@@ -55,13 +53,14 @@ class Launcher {
         ProcessStartInfo start = new ProcessStartInfo(command[0], rest.ToString());
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
-        start.RedirectStandardInput = true;
+        // .NET Framework 的輸入寫入器會自動加上 BOM，破壞 JSON 第一行。
+        // 重新導向輸出時，Process 會將現有的標準輸入控制代碼一併交給子行程。
+        start.RedirectStandardInput = false;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
         using (Process child = Process.Start(start)) {
-            Forward(Console.OpenStandardInput(), child.StandardInput.BaseStream, true);
-            Thread output = Forward(child.StandardOutput.BaseStream, Console.OpenStandardOutput(), false);
-            Thread error = Forward(child.StandardError.BaseStream, Console.OpenStandardError(), false);
+            Thread output = Forward(child.StandardOutput.BaseStream, Console.OpenStandardOutput());
+            Thread error = Forward(child.StandardError.BaseStream, Console.OpenStandardError());
             child.WaitForExit();
             output.Join();
             error.Join();
