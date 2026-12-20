@@ -191,7 +191,9 @@ def start():
         raise ValueError("未知代理")
     if not eligible:
         if sys.platform == "win32":
-            return subprocess.call(argv)
+            return subprocess.call(
+                argv, stdin=sys.stdin, stdout=sys.stdout, stderr=sys.stderr
+            )
         os.execv(argv[0], argv)
     with subprocess.Popen(
         argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0

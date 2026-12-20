@@ -89,15 +89,18 @@ class SetupTests(unittest.TestCase):
                 "-X",
                 "utf8",
                 "-c",
-                "import json,sys\nprint(json.dumps(sys.argv[1:]))\nprint('test',file=sys.stderr)\nsys.exit(23)",
+                "import json,sys\nprint(json.dumps([sys.stdin.read(),*sys.argv[1:]]))\nprint('test',file=sys.stderr)\nsys.exit(23)",
                 *values,
             ],
+            input="中文測試\n",
+            encoding="utf-8",
             text=True,
             capture_output=True,
             timeout=20,
         )
         self.assertEqual(proc.returncode, 23, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout), values)
+        self.assertTrue(proc.stdout, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout), ["中文測試\n", *values])
         self.assertEqual(proc.stderr.strip(), "test")
 
     def test_windows_npm(self):

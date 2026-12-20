@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import threading
 from uuid import uuid4
 
 import runtime
@@ -204,6 +205,8 @@ def protocol(agent, launcher):
         text=True,
         encoding="utf-8",
     ) as p:
+        timeout = threading.Timer(60, p.kill)
+        timeout.start()
 
         def request(data):
             print(json.dumps(data), file=p.stdin, flush=True)
@@ -257,6 +260,7 @@ def protocol(agent, launcher):
 
             check(agent, ask)
         finally:
+            timeout.cancel()
             p.stdin.close()
         assert p.wait(timeout=10) == 0
 
