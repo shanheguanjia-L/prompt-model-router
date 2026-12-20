@@ -1,5 +1,5 @@
 """離線提示詞路由 SDK。"""
-__version__ = "2.1.0rc1"
+__version__ = "2.1.0rc2"
 
 __all__ = ["choose_effort", "evaluate", "resolve_model", "__version__"]
 

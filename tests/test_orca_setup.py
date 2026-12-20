@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.orca import setup
+from scripts.orca import platforms, setup
 
 
 class SetupTests(unittest.TestCase):
@@ -31,7 +31,6 @@ class SetupTests(unittest.TestCase):
         for change in (
             patch.object(setup, "BASE", self.root.parent),
             patch.object(setup, "sync", side_effect=self.sync),
-            patch.object(setup.sys, "platform", "linux"),
             patch.object(Path, "home", return_value=self.home),
         ):
             change.start()
@@ -82,18 +81,43 @@ class SetupTests(unittest.TestCase):
         config = json.loads((self.root / "config.json").read_text(encoding="utf-8"))
         self.assertEqual(config["workspaces"], [str(self.home)])
         # 對於普通命令，只需要啟動指定的執行檔。
+        values = ["", "引號與 空白", "a&b|%PATH%", '引號"與反斜線\\', '\\"', "尾端 \\"]
         proc = subprocess.run(
             [
-                sys.executable,
+                str(platforms.launcher(self.root, "codex")),
                 "-I",
-                "-B",
-                str(self.root / "router.pyz"),
+                "-X",
+                "utf8",
                 "-c",
-                "print(7)",
+                "import json,sys\nprint(json.dumps(sys.argv[1:]))\nprint('test',file=sys.stderr)\nsys.exit(23)",
+                *values,
             ],
             text=True,
             capture_output=True,
-            timeout=10,
+            timeout=20,
         )
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout.strip(), "7")
+        self.assertEqual(proc.returncode, 23, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout), values)
+        self.assertEqual(proc.stderr.strip(), "test")
+
+    def test_windows_npm(self):
+        shim = self.home / "codex.cmd"
+        package = self.home / "node_modules/@openai/codex"
+        package.mkdir(parents=True)
+        entry = package / "index.js"
+        entry.touch()
+        metadata = package / "package.json"
+        metadata.write_text(
+            json.dumps({"name": "@openai/codex", "bin": {"codex": "index.js"}})
+        )
+        with patch.object(platforms.shutil, "which", return_value="node.exe"):
+            self.assertEqual(
+                platforms.windows_command(shim, "codex"), ["node.exe", str(entry)]
+            )
+        metadata.write_text(json.dumps({"name": "other", "bin": "index.js"}))
+        with self.assertRaises(ValueError):
+            platforms.windows_command(shim, "codex")
+
+    def test_profile(self):
+        with patch.dict(platforms.os.environ, {"ORCA_USER_DATA_PATH": str(self.home)}):
+            self.assertEqual(platforms.profile(), self.home)

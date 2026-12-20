@@ -4,7 +4,7 @@ An offline, zero-dependency Python tool that routes prompts to four capability t
 
 [Traditional Chinese guide](README.zh-TW.md) · [Orca](docs/integration/orca.md) · [Design](docs/en/design.md) · [Integration](docs/integration/README.md) · [Changelog](CHANGELOG.md)
 
-## `pmr effort` · [Orca](docs/integration/orca.md)
+## `pmr effort` · [Orca · macOS · Windows · Linux](docs/integration/orca.md)
 
 ```sh
 pmr effort "Debug an intermittent deadlock" --supported low,medium,high --json
@@ -22,7 +22,7 @@ Build the wheel and standalone zipapp locally:
 ```sh
 python3 build_backend.py
 python3 -m venv /tmp/pmr
-/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc1-py3-none-any.whl
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc2-py3-none-any.whl
 /tmp/pmr/bin/pmr --version
 python3 dist/pmr.pyz --version
 ```

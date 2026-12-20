@@ -5,8 +5,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import shlex
-import shutil
 import sqlite3
 import subprocess
 import sys
@@ -14,10 +12,15 @@ import tempfile
 import time
 import zipfile
 
+if __package__:
+    from . import platforms
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import platforms
+
 HERE = Path(__file__).resolve().parent
 AGENTS = {"codex": "codex", "claude": "claude", "antigravity": "agy"}
-BASE = Path.home() / ".local/share/prompt-model-router/orca"
-CLIENT = "/opt/Orca/resources/app.asar.unpacked/out/cli/runtime/client.js"
+BASE = platforms.install_dir()
 
 
 def bundle(dest):
@@ -44,7 +47,7 @@ def bundle(dest):
 
 def agy_path():
     # 這版 Orca 只透過 API 回傳變數名稱。唯讀核對該代理的 PATH，避免誤刪手動設定。
-    home = Path(os.getenv("ORCA_USER_DATA_PATH") or Path.home() / ".orca")
+    home = platforms.profile()
     db = home / "profiles/local-default/profile-state.db"
     con = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=2)
     try:
@@ -56,7 +59,8 @@ def agy_path():
 
 
 def sync(args, config, action):
-    if not args.client.is_file():
+    client = args.client or platforms.find_client()
+    if not client.is_file():
         raise ValueError("找不到 Orca 執行環境，請指定 --client")
     value = config["value"]
     via_path = args.agent == "antigravity"
@@ -67,11 +71,13 @@ def sync(args, config, action):
         [
             "node",
             str(HERE / "runtime.cjs"),
-            str(args.client.resolve()),
+            str(client.resolve()),
             args.agent,
             action,
         ],
         input=json.dumps(dict(expected=expected, value=value)),
+        env={**os.environ, "ORCA_USER_DATA_PATH": str(platforms.profile())},
+        encoding="utf-8",
         capture_output=True,
         text=True,
         timeout=35,
@@ -103,25 +109,28 @@ def plan(args, root):
     if any(not p.is_dir() or p == p.parent for p in folders):
         raise ValueError("請指定專案目錄，不能指定整個檔案系統")
     name = AGENTS[args.agent]
-    launcher = root / "bin" / name
-    exe = shutil.which(args.executable or name)
-    if (
-        not exe
-        or not Path(exe).is_absolute()
-        or Path(exe).resolve().is_relative_to(BASE.resolve())
-    ):
-        raise ValueError("請用 --executable 指定原廠執行檔的絕對路徑")
+    launcher = platforms.launcher(root, name)
+    command = platforms.native_command(args.executable, name)
+    if Path(command[0]).resolve().is_relative_to(BASE.resolve()):
+        raise ValueError("請指定原廠執行檔，不能以本工具本身為目標")
     if args.agent == "antigravity":
-        parts = os.environ.get("PATH", os.defpath).split(os.pathsep)
+        parts = [
+            p.strip('"')
+            for p in os.environ.get("PATH", os.defpath).split(os.pathsep)
+            if p
+        ]
+        if sys.platform == "win32":
+            parts = [p for p in parts if p.strip()]
         if any(not Path(p).is_absolute() for p in parts):
             raise ValueError("請先移除 PATH 中的空白或相對目錄")
         value = os.pathsep.join([str(launcher.parent), *parts])
     else:
-        value = shlex.quote(str(launcher))
+        value = platforms.command_value(launcher)
     return dict(
         agent=args.agent,
         workspaces=list(map(str, folders)),
-        executable=exe,
+        executable=command[0],
+        **({"prefix": command[1:]} if len(command) > 1 else {}),
         value=value,
     )
 
@@ -134,16 +143,16 @@ def prepare(root, config):
         bundle(folder / "router.pyz")
         (folder / "config.json").write_text(json.dumps(config), encoding="utf-8")
         (folder / "off").touch()
-        shim = folder / "bin" / AGENTS[config["agent"]]
-        entry = shlex.join([sys.executable, "-I", "-B", str(root / "router.pyz")])
-        shim.write_text("#!/bin/sh\nexec " + entry + ' "$@"\n', encoding="utf-8")
-        shim.chmod(0o700)
+        shim = platforms.launcher(folder, AGENTS[config["agent"]])
+        platforms.write_launcher(
+            shim, [sys.executable, "-I", "-B", "-X", "utf8", str(root / "router.pyz")]
+        )
         folder.rename(root)
 
 
 def run(args):
-    if sys.platform != "linux":
-        raise ValueError("此 Orca 安裝器目前只支援 Linux")
+    if sys.platform not in {"linux", "darwin", "win32"}:
+        raise ValueError("此安裝器支援 Linux、macOS 與 Windows")
     root = BASE / args.agent
     flag = root / "off"
     path = root / "config.json"
@@ -176,7 +185,12 @@ def run(args):
     if args.action == "clean":
         if not flag.is_file() or sync(args, config, "status") != "disconnected":
             raise ValueError("請先 remove 還原啟動設定並關閉原分頁")
-        files = [root / "bin" / AGENTS[args.agent], root / "router.pyz", path, flag]
+        files = [
+            platforms.launcher(root, AGENTS[args.agent]),
+            root / "router.pyz",
+            path,
+            flag,
+        ]
         expected = set(files + [root / "bin"])
         if (
             root.is_symlink()
@@ -200,7 +214,7 @@ def run(args):
         if config != wanted:
             raise ValueError("既有安裝參數不同，請先移除原有設定")
         if not (root / "router.pyz").is_file() or not os.access(
-            root / "bin" / AGENTS[args.agent], os.X_OK
+            platforms.launcher(root, AGENTS[args.agent]), os.X_OK
         ):
             raise ValueError("安裝檔不完整，未啟動代理")
         sync(args, config, "install")
@@ -229,7 +243,7 @@ if __name__ == "__main__":
     parser.add_argument("--agent", choices=AGENTS, required=True)
     parser.add_argument("--workspace", type=Path, action="append")
     parser.add_argument("--executable")
-    parser.add_argument("--client", type=Path, default=Path(CLIENT))
+    parser.add_argument("--client", type=Path)
     try:
         run(parser.parse_args())
     except (
@@ -237,6 +251,6 @@ if __name__ == "__main__":
         ValueError,
         KeyError,
         sqlite3.Error,
-        subprocess.TimeoutExpired,
+        subprocess.SubprocessError,
     ) as error:
         parser.exit(1, f"未完成，請核對設定。{error}\n")

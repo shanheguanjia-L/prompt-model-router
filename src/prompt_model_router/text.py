@@ -104,7 +104,8 @@ def detect_language(text: str) -> str:
         if latin > han * 3 and matches("english_instruction", normalize(text)):
             return "en"
         simple = sum(c in mapping for c in text)
-        traditional = sum(c in _traditional_chars() for c in text)
+        traditional_chars = _traditional_chars()
+        traditional = sum(c in traditional_chars for c in text)
         if simple > traditional:
             return "zh-CN"
         if traditional or han >= 2:

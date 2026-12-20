@@ -4,7 +4,8 @@ const {isDeepStrictEqual: same} = require('node:util')
 const fs = require('node:fs')
 const [clientPath, agent, action] = process.argv.slice(2)
 const {RuntimeClient} = require(clientPath)
-const client = new RuntimeClient()
+// 桌面設定只作用於目前電腦，不能沿用終端機的其他連線目標。
+const client = new RuntimeClient(process.env.ORCA_USER_DATA_PATH, 7000, null, null)
 const {expected, value} = JSON.parse(fs.readFileSync(0, 'utf8'))
 const viaPath = agent === 'antigravity'
 
@@ -19,6 +20,9 @@ const read = () => call('settings.getAgentLaunch', null)
 async function main() {
   const current = await read()
   const names = new Set(current.environmentNames[agent] || [])
+  if (viaPath && process.platform === 'win32' &&
+      [...names].some(k=>k!=='PATH' && k.toUpperCase()==='PATH'))
+    throw new Error('保留現有的 Antigravity Path')
   const actual = current.agentCmdOverrides[agent] || ''
   if (viaPath && (names.has('PATH') !== Boolean(expected)))
     throw new Error('Orca 與本機設定不一致')

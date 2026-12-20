@@ -6,7 +6,7 @@
 
 ## 推理等級預覽
 
-`pmr effort` 可以在本機判斷一題需要的推理等級，再按可選上限調整。例如「除錯偶發死鎖」建議 Extra High，若模型只到 High，會同時列出兩個值。[Orca 選用整合](docs/integration/orca.md) 可在 Linux 原生聊天自動選檔並顯示已確認的代理設定。
+`pmr effort` 可以在本機判斷一題需要的推理等級，再按可選上限調整。例如「除錯偶發死鎖」建議 Extra High，若模型只到 High，會同時列出兩個值。[Orca 選用整合](docs/integration/orca.md) 可在 macOS、Windows 和 Linux 原生聊天自動選檔並顯示已確認的代理設定。
 
 ## 執行需求
 
@@ -19,7 +19,7 @@ Python 3.10 以上。執行、打包、測試與評測只使用標準函式庫�
 ```sh
 python3 build_backend.py
 python3 -m venv /tmp/pmr
-/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc1-py3-none-any.whl
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0rc2-py3-none-any.whl
 /tmp/pmr/bin/pmr --version
 python3 dist/pmr.pyz --version
 ```

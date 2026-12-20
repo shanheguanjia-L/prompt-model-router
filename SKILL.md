@@ -35,4 +35,4 @@ Hook 只在已確認錯配或明示選模時提供資訊。未知模型、錯誤
 
 ## 推理檔位
 
-只要估計檔位時可用 `pmr effort --stdin --json`。依模型的真實選項傳入 `--supported`，承接前一題時加上同一對話的 `--previous`。預覽中的 `target` 和 `selected` 不能當作實際設定。使用者明確要求連接原生聊天時，參閱 [Orca 安裝、核對及還原](docs/integration/orca.md)。
+只要估計檔位時可用 `pmr effort --stdin --json`。依模型的真實選項傳入 `--supported`，承接前一題時加上同一對話的 `--previous`。預覽中的 `target` 和 `selected` 不能當作實際設定。使用者明確要求連接原生聊天時，參閱 [Orca 在 macOS、Windows 和 Linux 上的安裝、核對及還原](docs/integration/orca.md)。

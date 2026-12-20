@@ -2,6 +2,12 @@
 
 本檔採用 Keep a Changelog 的版本分區方式。
 
+## [2.1.0rc2] 候選版
+
+- [Orca 原生聊天](docs/integration/orca.md) 支援 macOS、Windows 和 Linux。新增 Windows 執行檔入口、npm 安裝辨識、跨平台管線轉送和本機設定檔偵測。
+- CI 在三個作業系統啟動 Orca 本機服務，以離線代理驗證安裝、跨回合選檔、顯示與移除。
+- 將繁體字集合的查詢移出逐字迴圈，維持分類規則及驗收門檻。
+
 ## [2.1.0rc1] 候選版
 
 - 新增離線 `pmr effort` 和 `choose_effort`，分開回報建議檔位、可用檔位與限制，支援手動、承接上一題與風險保底。

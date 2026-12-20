@@ -37,14 +37,22 @@ assert choice.selected == "high"
 
 ## 接到 Orca
 
-**實驗功能，限 Linux。** 需要此版本的原始碼或原始碼封存檔、長期保留的 Python 3.10 以上環境、Node.js 18 以上、正在執行的本機 Orca 和你要使用的代理。只安裝 wheel 或單獨下載 pmr.pyz 即可試算，安裝器另外放在原始碼的 `scripts/orca`。整合使用 Orca 內部啟動設定介面，版本升級後請先複驗。macOS、Windows 和其他聊天應用未驗證。
+**實驗功能，支援 macOS、Windows 和 Linux。** 需要此版本的原始碼或原始碼封存檔、長期保留的 Python 3.10 以上環境、Node.js 18 以上、正在執行的本機 Orca 和你要使用的代理。只安裝 wheel 或單獨下載 pmr.pyz 即可試算，安裝器另外放在原始碼的 `scripts/orca`。整合使用 Orca 內部啟動設定介面，版本升級後請先複驗。此處只處理目前電腦的本機 Orca，不使用遠端配對。
 
-在原始碼根目錄執行。將 `--workspace` 改成你要啟用的專案目錄，可重複指定。會包含子目錄，符號連結依實際位置比對。避免指定整個家目錄。
+在原始碼根目錄執行。以下指令適用於 macOS 和 Linux。將 `--workspace` 改成你要啟用的專案目錄，可重複指定。會包含子目錄，符號連結依實際位置比對。避免指定整個家目錄。
 
 ```sh
 python3 scripts/orca/setup.py plan --agent codex --workspace "$HOME/projects/demo"
 python3 scripts/orca/setup.py install --agent codex --workspace "$HOME/projects/demo"
 python3 scripts/orca/setup.py status --agent codex
+```
+
+Windows 在 PowerShell 使用原生 Python。需要 Windows 內建 .NET Framework 4 的 `csc.exe` 在安裝時建立本機啟動器，無需 WSL。若電腦沒有 `py`，可用已安裝的 `python` 代替 `py -3`。
+
+```powershell
+py -3 scripts/orca/setup.py plan --agent codex --workspace "$HOME\projects\demo"
+py -3 scripts/orca/setup.py install --agent codex --workspace "$HOME\projects\demo"
+py -3 scripts/orca/setup.py status --agent codex
 ```
 
 `plan` 只列出路徑與代理。確認後逐一安裝需要的入口，再開新分頁。安裝時不會向聊天框代送測試訊息。
@@ -55,7 +63,15 @@ python3 scripts/orca/setup.py status --agent codex
 | `claude` | `claude` | 同一個 Claude Code 行程的 `get_settings` 回覆所列 `applied.effort` |
 | `antigravity` | `agy` | 同一個 ACP 對話的 `thought_level.currentValue`，含支援的 Gemini 和 Claude |
 
-找不到原程式時，用 `--executable` 指定絕對路徑。Orca 若安裝在其他位置，用 `--client` 指定該安裝版本自帶的 `out/cli/runtime/client.js`，預設從 `/opt/Orca/resources/app.asar.unpacked` 載入。不要把下載的不明程式當成 client。
+找不到原程式時，用 `--executable` 指定絕對路徑。Orca 若安裝在其他位置，用 `--client` 指定該安裝版本自帶的 `out/cli/runtime/client.js`。Windows 可指定原廠 `.exe`。若 Codex 或 Claude Code 由 npm 安裝，安裝器會核對相鄰套件名稱和入口，直接啟動 Node.js 或原廠執行檔。其他批次檔需改用原廠執行檔。
+
+| 系統 | 自動搜尋的常見安裝位置 | 本機入口目錄 |
+| --- | --- | --- |
+| macOS | `/Applications/Orca.app` 或 `~/Applications/Orca.app` | `~/Library/Application Support/prompt-model-router/orca` |
+| Windows | `%LOCALAPPDATA%\Programs\Orca`、`%ProgramFiles%\Orca` 或 `%LOCALAPPDATA%\Orca` | `%LOCALAPPDATA%\prompt-model-router\orca` |
+| Linux | `/opt/Orca` 或 `/usr/lib/orca` | `~/.local/share/prompt-model-router/orca` |
+
+程式只會使用本機 Orca 的設定介面。非預設資料夾可用 `ORCA_USER_DATA_PATH` 指定。若安裝時需要 `--client`，後續查詢或移除也要帶入同一檔案。請只使用可信任的 Orca 版本和代理程式。
 
 ## 在聊天框使用
 
@@ -66,7 +82,7 @@ python3 scripts/orca/setup.py status --agent codex
 
 ## 關閉與移除
 
-下列指令以 Codex 為例，請換成安裝時的代理名稱。
+下列指令以 Codex 為例，請換成安裝時的代理名稱。在 Windows 將 `python3` 換成 `py -3`。
 
 ```sh
 python3 scripts/orca/setup.py off --agent codex
@@ -85,5 +101,6 @@ python3 scripts/orca/setup.py clean --agent codex
 ## 資料與測試範圍
 
 - 整合使用本機標準輸入與輸出轉送通訊，會經手聊天文字及工具事件，沒有另存提示詞或對話紀錄。代理仍按自己的設定與服務供應商通訊。敏感內容試算請使用 `--stdin`，避免留下命令列歷史。
-- 安裝器將程式、原執行檔路徑及工作區清單放在 `~/.local/share/prompt-model-router/orca/<agent>`。Codex 與 Claude 使用自訂啟動指令。Antigravity 只改該代理的 PATH，保留安裝當下的搜尋路徑，再由啟動程式移除自己的專用目錄。它會唯讀核對 Orca 本機預設設定檔中的該項 PATH。其他設定檔尚未驗證。已有衝突的自訂值時會停止。
+- 安裝器將程式、原執行檔路徑及工作區清單存放在上表入口目錄下的個別代理資料夾。Codex 與 Claude 使用自訂啟動指令。Antigravity 只改該代理的 PATH，保留安裝當下的搜尋路徑，再由啟動程式移除自己的專用目錄。它會唯讀核對 Orca 本機預設設定檔中的該項 PATH。其他設定檔尚未驗證。已有衝突的自訂值時會停止。
 - 以 Linux 的 Orca 1.4.302 做隔離測試，Codex 與 Claude Code 接本機模擬端點，Antigravity 由模擬 ACP 回覆。檢查傳送檔位、聊天標籤、手動選檔、暫停、恢復與還原。測試沒有評量雲端回答品質或桌面排版。
+- 跨平台測試使用 Python 3.12 與 Node.js 24.22.3 執行 `python tools/orca/smoke.py`。僅測試會下載指定的 Orca 1.4.315 官方發行檔，核對 SHA-256 後取出對應平台的原生模組、CLI 和本機服務。測試使用暫存家目錄和離線代理，三個代理各跑九回合。Codex 與 Claude Code 以原生啟動器測通訊，Gemini 另經 Orca 的聊天介面送出。沒有連線到雲端模型，也不測試桌面視窗。

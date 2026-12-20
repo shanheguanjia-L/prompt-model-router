@@ -4,7 +4,6 @@ import io
 import json
 import os
 from pathlib import Path
-import selectors
 import signal
 import subprocess
 import sys
@@ -117,47 +116,49 @@ class Pipe:
             for ready, _ in list(self.waiting.values()):
                 ready.set()
 
-    def run(self):
-        reader = threading.Thread(target=self.receive, daemon=True)
-        reader.start()
+    def send(self):
+        # 使用阻塞讀取的專用執行緒，Windows 不支援對匿名管線使用 poll。
         pending = bytearray()
         passthrough = False
+        while self.child.poll() is None:
+            chunk = os.read(0, 65536)
+            if not chunk:
+                self.write(pending)
+                return
+            for part in chunk.splitlines(keepends=True):
+                if passthrough or len(pending) + len(part) > LIMIT:
+                    self.write(pending)
+                    pending.clear()
+                    self.write(part)
+                    passthrough = not part.endswith(b"\n")
+                    continue
+                pending.extend(part)
+                if part.endswith(b"\n"):
+                    try:
+                        if self.codex:
+                            pending = bytearray(self.router.process(bytes(pending)))
+                        else:
+                            self.router.incoming(json.loads(pending))
+                    except Exception:
+                        if not self.codex:
+                            self.router.current = None
+                    # 原始訊息僅送出一次，控制要求逾時也不重送。
+                    self.write(pending)
+                    pending.clear()
+
+    def pump(self):
         try:
-            with selectors.PollSelector() as poll:
-                poll.register(0, selectors.EVENT_READ)
-                while self.child.poll() is None:
-                    if not poll.select(0.35):
-                        continue
-                    chunk = os.read(0, 65536)
-                    if not chunk:
-                        self.write(pending)
-                        break
-                    for part in chunk.splitlines(keepends=True):
-                        if passthrough or len(pending) + len(part) > LIMIT:
-                            self.write(pending)
-                            pending.clear()
-                            self.write(part)
-                            passthrough = not part.endswith(b"\n")
-                            continue
-                        pending.extend(part)
-                        if part.endswith(b"\n"):
-                            try:
-                                if self.codex:
-                                    pending = bytearray(
-                                        self.router.process(bytes(pending))
-                                    )
-                                else:
-                                    self.router.incoming(json.loads(pending))
-                            except Exception:
-                                if not self.codex:
-                                    self.router.current = None
-                            # 原始訊息僅送出一次，控制要求逾時也不重送。
-                            self.write(pending)
-                            pending.clear()
-        except BrokenPipeError:
+            self.send()
+        except (OSError, ValueError):
             pass
         finally:
             self.child.stdin.close()
+
+    def run(self):
+        reader = threading.Thread(target=self.receive, daemon=True)
+        writer = threading.Thread(target=self.pump, daemon=True)
+        reader.start()
+        writer.start()
         result = self.child.wait()
         reader.join(3)
         return result
@@ -166,11 +167,11 @@ class Pipe:
 def start():
     config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     agent, roots = config["agent"], config["workspaces"]
-    argv = [config["executable"], *sys.argv[1:]]
+    argv = [config["executable"], *config.get("prefix", ()), *sys.argv[1:]]
     if agent == "codex":
         eligible = argv[-1] == "app-server" and in_scope(Path.cwd(), roots)
     elif agent == "claude":
-        args = " " + " ".join(argv[1:]).replace("=", " ") + " "
+        args = " " + " ".join(sys.argv[1:]).replace("=", " ") + " "
         eligible = (
             " --input-format stream-json " in args
             and " --output-format stream-json " in args
@@ -183,12 +184,14 @@ def start():
         os.environ["PATH"] = os.pathsep.join(
             part
             for part in os.environ.get("PATH", os.defpath).split(os.pathsep)
-            if part != shim
+            if os.path.normcase(part) != os.path.normcase(shim)
         )
         eligible = "acp" in argv[1:3] and "--worker" not in argv
     else:
         raise ValueError("未知代理")
     if not eligible:
+        if sys.platform == "win32":
+            return subprocess.call(argv)
         os.execv(argv[0], argv)
     with subprocess.Popen(
         argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0
@@ -197,6 +200,7 @@ def start():
         def stop(sig, frame):
             child.send_signal(sig)
 
-        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-            signal.signal(sig, stop)
+        for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), stop)
         return Pipe(child, agent, roots).run()

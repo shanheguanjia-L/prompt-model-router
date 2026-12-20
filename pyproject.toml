@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "prompt-model-router"
-version = "2.1.0rc1"
+version = "2.1.0rc2"
 description = "Offline, zero-dependency prompt difficulty routing"
 readme = "README.md"
 requires-python = ">=3.10"
