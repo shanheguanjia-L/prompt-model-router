@@ -52,6 +52,8 @@ def main(argv=None) -> int:
     examine = commands.add_parser("exam", help="用標好的題目考目前設定的分級器")
     examine.add_argument("cases")
     examine.add_argument("--workers", type=int, default=4)
+    gateway = commands.add_parser("serve", help="啟動本機轉接服務，模型填 auto 就逐題分流")
+    gateway.add_argument("--port", type=int)
     models = commands.add_parser("models")
     model_commands = models.add_subparsers(dest="model_command", required=True)
     listing = model_commands.add_parser("list")
@@ -69,6 +71,9 @@ def main(argv=None) -> int:
     evaluation.add_argument("--fail-under")
     args = parser.parse_args(arguments)
     try:
+        if args.command == "serve":
+            from . import config, serve
+            return serve.run(config.load(), args.port)
         if args.command in ("route", "config", "exam"):
             from . import config
             if args.command == "config":

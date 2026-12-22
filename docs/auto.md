@@ -17,7 +17,20 @@ python3 scripts/orca/setup.py install --agent all --workspace /path/to/project
 
 For Claude Code alone, install the [mod](../mod/README.md). It does per-prompt effort and model routing in the terminal, does not read `auto.json`, and is toggled with `/pmr`.
 
-Codex and Antigravity are routed automatically only inside Orca chat. For their own terminal UIs, the official hook docs read on 2026-12-22 list no output field that changes the model or effort of the current prompt.
+Codex and Antigravity are routed automatically only inside Orca chat. For their own terminal UIs, the official hook docs read on 2026-12-22 list no output field that changes the model or effort of the current prompt; point the tool at the local gateway below instead.
+
+## Local gateway (`pmr serve`)
+
+For tools without Mods. Point the tool's API base URL at this machine and set the model to `auto`; each prompt gets a model and an effort level. Chat completions, responses and messages formats are supported without conversion, so the upstream must accept what your tool sends.
+
+```json
+{"serve": {"upstream": "https://api.openai.com/v1",
+           "levels": {"low": "small-model", "medium": "small-model", "high": "big-model", "xhigh": "big-model"}}}
+```
+
+Run `pmr serve` and use `http://127.0.0.1:8790/v1` with model `auto`. `levels` is required and ordered weak to strong. Without `api_key_env` the tool's own key is passed through; with it, any local program can spend that key through this port. Other model names pass through untouched. The model only moves up within a conversation. It listens on loopback only and does not store prompts. Use API keys, not subscription credentials.
+
+Tested with Codex CLI 0.178.0, Claude Code 2.1.355 and CodeBuddy Code 2.191.3 against a mock upstream only. No real provider, and no WorkBuddy desktop, has been tested.
 
 ## 1. Choose a classifier
 

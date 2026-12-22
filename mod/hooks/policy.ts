@@ -110,12 +110,44 @@ export async function assess(talk: Talk, prompt: string, reply: string, classify
   return { level, reason }
 }
 
-const LADDER = ['haiku', 'sonnet', 'opus', 'fable']
+export type Table = { levels: Record<Level, string>; ladder: readonly string[] }
 
-export const modelRank = (model: string): number | null => {
-  const found = LADDER.findIndex(name => model.toLowerCase().includes(name))
+const CLAUDE: Table = {
+  levels: { low: 'sonnet', medium: 'sonnet', high: 'opus', xhigh: 'opus' },
+  ladder: ['haiku', 'sonnet', 'opus', 'fable'],
+}
 
-  return found < 0 ? null : found
+/**
+ * 四個名稱都留空就用 Claude 的預設。填了任何一個，就完全照使用者的：
+ * 沒填的級別沿用前一級（開頭沒填的沿用第一個有填的），強弱順序就是 Low 到 Extra High。
+ */
+export function makeTable(names: Partial<Record<Level, string>>): Table {
+  const first = LEVELS.map(level => names[level]).find(Boolean)
+
+  if (!first) {
+    return CLAUDE
+  }
+
+  let previous = first
+  const levels = {} as Record<Level, string>
+
+  for (const level of LEVELS) {
+    previous = names[level] || previous
+    levels[level] = previous
+  }
+
+  return { levels, ladder: [...new Set(Object.values(levels))] }
+}
+
+// 有些工具換模型時要給「來源:名稱」，回報目前模型時卻只有名稱。比對時不看前面的來源。
+const bare = (name: string): string => name.toLowerCase().replace(/^[a-z][a-z0-9-]*:(?=\D)/, '')
+
+/** 模型代號裡含哪個名稱就算那一級；多個符合時取最長的。認不得回傳 null。 */
+export const modelRank = (model: string, ladder: readonly string[]): number | null => {
+  const id = model.toLowerCase()
+  const found = ladder.filter(name => id.includes(bare(name))).sort((a, b) => bare(b).length - bare(a).length)[0]
+
+  return found === undefined ? null : ladder.indexOf(found)
 }
 
 export type Switch = { stopped: boolean; base?: string; now?: string }
@@ -126,7 +158,7 @@ export type Switch = { stopped: boolean; base?: string; now?: string }
  */
 export function pickModel(
   state: Switch,
-  table: Record<Level, string>,
+  table: Table,
   verdict: Verdict,
   current: string,
   isFirst: boolean,
@@ -135,7 +167,7 @@ export function pickModel(
     return undefined
   }
 
-  if (modelRank(current) === null || (state.base !== undefined && state.base !== current)) {
+  if (modelRank(current, table.ladder) === null || (state.base !== undefined && state.base !== current)) {
     state.stopped = true
 
     return undefined
@@ -149,14 +181,15 @@ export function pickModel(
     return changed()
   }
 
-  const name = table[verdict.level]
-  const want = modelRank(name)
+  const rankOf = (model: string): number | null => modelRank(model, table.ladder)
+  const name = table.levels[verdict.level]
+  const want = rankOf(name)
 
   if (want === null) {
     return changed()
   }
 
-  const here = modelRank(state.now)!
+  const here = rankOf(state.now)!
 
   // 自己選了更輕的模型，最簡單的題目不必換重。
   if (verdict.level === 'low' && here < want) {
@@ -168,7 +201,7 @@ export function pickModel(
     return changed()
   }
 
-  state.now = !isFirst && modelRank(current)! >= want ? current : name
+  state.now = !isFirst && rankOf(current)! >= want ? current : name
 
   return changed()
 }

@@ -1,13 +1,13 @@
 import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
-import { assess, newTalk, pickModel } from '../hooks/policy'
+import { assess, makeTable, newTalk, pickModel } from '../hooks/policy'
 import type { Level, Switch } from '../hooks/policy'
 
 type On = Parameters<TestBody>[1]
 type Engine = Parameters<TestBody>[0]
 
-const TABLE: Record<Level, string> = { low: 'sonnet', medium: 'sonnet', high: 'opus', xhigh: 'opus' }
+const TABLE = makeTable({})
 const says = (level: Level | null) => async () => level
 
 test('「繼續」沿用進行中任務的難度，簡單插題不洗掉它', async () => {
@@ -47,9 +47,16 @@ test('換模型：第一題可輕可重，之後只往上；使用者改模型�
 })
 
 // 引擎底層的替身：分級模型照題目裡的數字回答。
-const world = (on: On, store: Record<string, unknown> = {}) => {
+const world = (on: On, store: Record<string, unknown> = {}, unknown: readonly string[] = []) => {
   const steps: { model: string; effort?: unknown }[] = []
   const asked: string[] = []
+  const judges: string[] = []
+  const toasts: string[] = []
+  on('ui.toast', (_, e) => {
+    toasts.push(JSON.stringify(e))
+
+    return { value: undefined }
+  })
   const rows: { role: 'user' | 'assistant'; text: string; toolUses: [] }[] = []
 
   on('store.get', (_, e) => ({ value: store[e.key] }))
@@ -62,6 +69,12 @@ const world = (on: On, store: Record<string, unknown> = {}) => {
   on('session.messages', () => ({ value: rows }))
   on('ui.status', () => ({ value: undefined }))
   on('model.complete', (_, e) => {
+    judges.push(e.model)
+
+    if (unknown.includes(e.model)) {
+      return { value: { isAnswered: false, reason: 'api-error', status: 404, error: 'model_not_found', usage: { input_tokens: 0, output_tokens: 0 } } as never }
+    }
+
     asked.push(String(e.prompt))
     const digit = /難度([1-4])/.exec(JSON.parse(String(e.prompt)).本題)?.[1] ?? '2'
 
@@ -75,7 +88,7 @@ const world = (on: On, store: Record<string, unknown> = {}) => {
     return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn' } as never
   })
 
-  return { steps, asked, rows, store }
+  return { steps, asked, rows, store, judges, toasts }
 }
 
 let turns = 0
@@ -159,4 +172,48 @@ test('背景工作通知沿用上一題；使用者改過模型就不蓋回去',
 
   expect(steps.slice(2).map(one => `${one.model} ${one.effort}`)).toEqual(['opus xhigh', 'claude-haiku-5-5 xhigh'])
   expect(asked.length).toBe(1)
+})
+
+const TIERS = { lowModel: 'fast-model', mediumModel: 'balanced-model', highModel: 'deep-model', xhighModel: 'deep-model' }
+
+test('名稱可以自訂：別家的模型代號照樣換，分級用 Medium 那一級', { options: TIERS }, async ($, on) => {
+  const { steps, judges } = world(on, { switchModel: true })
+
+  await say($, '難度4：找出死結', 'balanced-model')
+
+  expect(steps[0]).toEqual({ model: 'deep-model', effort: 'xhigh' })
+  expect(judges).toEqual(['balanced-model'])
+})
+
+test('分級模型叫不動就改用目前的模型，之後記住', async ($, on) => {
+  const { steps, judges, rows } = world(on, {}, ['sonnet'])
+
+  await say($, '難度4：第一題', 'some-model-x')
+  rows.push({ role: 'assistant', text: '好', toolUses: [] })
+  await say($, '難度1：第二題', 'some-model-x')
+
+  expect(judges).toEqual(['sonnet', 'some-model-x', 'some-model-x'])
+  expect(steps.map(one => one.effort)).toEqual(['xhigh', 'xhigh', 'low', 'low'])
+})
+
+test('認不得的模型不換，而且會講一聲；推理等級照調', async ($, on) => {
+  const { steps, toasts } = world(on, { switchModel: true })
+
+  await say($, '難度4：找出死結', 'glm-9')
+
+  expect(steps[0]).toEqual({ model: 'glm-9', effort: 'xhigh' })
+  expect(toasts.join()).toContain('glm-9')
+})
+
+test('沒填的級別沿用前一級', () => {
+  expect(makeTable({ medium: 'b', xhigh: 'c' })).toEqual({
+    levels: { low: 'b', medium: 'b', high: 'b', xhigh: 'c' },
+    ladder: ['b', 'c'],
+  })
+})
+
+test('填「來源:名稱」時，目前模型只回報名稱也認得，換過去用完整代號', () => {
+  const table = makeTable({ low: 'custom-local:small', xhigh: 'custom-local:big' })
+
+  expect(pickModel({ stopped: false }, table, { level: 'xhigh', reason: 'prompt' }, 'small', true)).toBe('custom-local:big')
 })

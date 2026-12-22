@@ -1,7 +1,7 @@
 import type { EngineInterface, PluginOptions, Register } from 'claude-code'
 
-import { assess, newTalk, pickModel, SYSTEM } from './policy'
-import type { Classify, Level, Switch, Talk, Verdict } from './policy'
+import { assess, LEVELS, makeTable, modelRank, newTalk, pickModel, SYSTEM } from './policy'
+import type { Classify, Level, Switch, Table, Talk, Verdict } from './policy'
 
 const LABEL: Record<Level, string> = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra High' }
 const PEOPLE = ['composer', 'bridge', 'sdk']
@@ -9,18 +9,22 @@ const PEOPLE = ['composer', 'bridge', 'sdk']
 type Sent = { text: string; kind: 'judge' | 'same' }
 type Choice = { turnId: string; level: Level | null; model?: string; base?: string }
 
-const setting = (options: PluginOptions, key: string, fallback: string): string => {
+const setting = (options: PluginOptions, key: string): string => {
   const value = options[key]
 
-  return typeof value === 'string' && value.trim() ? value.trim() : fallback
+  return typeof value === 'string' ? value.trim() : ''
 }
 
 const clip = (text: string, size: number): string =>
   text.length <= size ? text : `${text.slice(0, (size * 2) / 3)}\n…\n${text.slice(-size / 3)}`
 
 type State = {
-  classifierModel: string
-  table: Record<Level, string>
+  table: Table
+  /** 依序嘗試的分級模型；空陣列代表只用目前對話的模型。 */
+  judges: string[]
+  judge: string
+  failure: string
+  warned: boolean
   session: string
   talk: Talk
   route: Switch
@@ -29,28 +33,44 @@ type State = {
   last: Level | null
 }
 
+// 指定的分級模型呼叫不成功（工具不認得這個名稱、沒有權限），改用目前對話的模型，並記住能用的那個。
 const classifyWith =
-  ($: EngineInterface, model: string): Classify =>
+  ($: EngineInterface, state: State, current: string): Classify =>
   async (text, asks, reply) => {
-    try {
-      const answer = await $.model.complete({
-        model,
-        system: SYSTEM,
-        prompt: JSON.stringify({
-          前文: asks.length ? asks.map(one => clip(one, 600)) : '無',
-          助理上一次回覆的結尾: reply.slice(-1500),
-          本題: clip(text, 6000),
-        }),
-        effort: 'low',
-        maxTokens: 1024,
-        timeoutMs: 8000,
-      })
-      const found = answer.isAnswered ? /^\s*([1-4])\s*$/.exec(answer.text) : null
+    const prompt = JSON.stringify({
+      前文: asks.length ? asks.map(one => clip(one, 600)) : '無',
+      助理上一次回覆的結尾: reply.slice(-1500),
+      本題: clip(text, 6000),
+    })
+    const models = state.judge ? [state.judge] : [...new Set([...state.judges, current])]
 
-      return found ? (['low', 'medium', 'high', 'xhigh'] as const)[Number(found[1]) - 1]! : null
-    } catch {
-      return null
+    for (const model of models) {
+      try {
+        const answer = await $.model.complete({ model, system: SYSTEM, prompt, effort: 'low', maxTokens: 1024, timeoutMs: 8000 })
+
+        if (answer.isAnswered) {
+          state.judge = model
+          state.failure = ''
+          const found = /^\s*([1-4])\s*$/.exec(answer.text)
+
+          return found ? LEVELS[Number(found[1]) - 1]! : null
+        }
+
+        state.failure = `${model}：${answer.reason}`
+      } catch (error) {
+        state.failure = `${model}：${error instanceof Error ? error.message.slice(0, 120) : '呼叫失敗'}`
+      }
     }
+
+    // 記住的模型也可能之後才失效，下一題重新找。
+    state.judge = ''
+
+    if (!state.warned) {
+      state.warned = true
+      $.ui.toast('PMR：分級模型呼叫失敗，這題不調整。打 /pmr 看原因')
+    }
+
+    return null
   }
 
 const decide = async ($: EngineInterface, state: State, turnId: string, current: string): Promise<Choice> => {
@@ -94,12 +114,16 @@ const decide = async ($: EngineInterface, state: State, turnId: string, current:
 
   const isFirst = state.talk.turns === 0
   const reply = [...messages].reverse().find(one => one.role === 'assistant' && one.text)?.text.slice(-4000) ?? ''
-  const verdict: Verdict = await assess(state.talk, text, reply, classifyWith($, state.classifierModel))
+  const verdict: Verdict = await assess(state.talk, text, reply, classifyWith($, state, current))
   let model: string | undefined
 
   if (verdict.reason === 'manual') {
     state.route.stopped = true
   } else if (isSwitching && verdict.reason !== 'skip') {
+    if (!state.route.stopped && modelRank(current, state.table.ladder) === null) {
+      $.ui.toast(`PMR：認不得目前的模型 ${current}，這段對話不換模型。可在 mod 設定裡填四個模型名稱`)
+    }
+
     model = pickModel(state.route, state.table, verdict, current, isFirst)
   }
 
@@ -116,17 +140,22 @@ const decide = async ($: EngineInterface, state: State, turnId: string, current:
 
 
 export const register: Register = (on, options) => {
-  const classifierModel = setting(options, 'classifierModel', 'sonnet')
-  const table: Record<Level, string> = {
-    low: setting(options, 'lowModel', 'sonnet'),
-    medium: setting(options, 'mediumModel', 'sonnet'),
-    high: setting(options, 'highModel', 'opus'),
-    xhigh: setting(options, 'xhighModel', 'opus'),
+  const names = {
+    low: setting(options, 'lowModel'),
+    medium: setting(options, 'mediumModel'),
+    high: setting(options, 'highModel'),
+    xhigh: setting(options, 'xhighModel'),
   }
+  const table = makeTable(names)
+  // 沒指定分級模型時，用 Medium 那一級的模型。
+  const judge = setting(options, 'classifierModel') || table.levels.medium
 
   const state: State = {
-    classifierModel,
     table,
+    judges: [judge],
+    judge: '',
+    failure: '',
+    warned: false,
     session: '',
     talk: newTalk(),
     route: { stopped: false },
@@ -165,7 +194,9 @@ export const register: Register = (on, options) => {
       text:
         `推理等級自動調整：${isOff ? '關' : '開'}\n` +
         `自動換模型：${!isOff && isSwitching ? '開' : '關'}${state.route.stopped && isSwitching ? '（這段對話已停用）' : ''}\n` +
-        `分級模型：${state.classifierModel}\n` +
+        `各級模型：${LEVELS.map(level => `${LABEL[level]} ${state.table.levels[level]}`).join('、')}\n` +
+        `分級模型：${state.judge || `${state.judges[0]}（尚未呼叫）`}\n` +
+        (state.failure ? `最近一次分級失敗：${state.failure}\n` : '') +
         '單題覆蓋：訊息開頭加 [low] [medium] [high] [xhigh] 或 [manual]',
     }
   })

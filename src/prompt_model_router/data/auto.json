@@ -17,5 +17,6 @@
       "levels": {"low": "hydrogen", "medium": "neon", "high": "neon", "xhigh": "neon"},
       "skip": ["orchestrator"]
     }
-  }
+  },
+  "serve": {}
 }

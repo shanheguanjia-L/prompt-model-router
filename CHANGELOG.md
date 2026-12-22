@@ -5,6 +5,8 @@
 ## 未發布
 
 - 新增 [Claude Code mod](mod/README.md)：不用 Orca，終端機版每題調整推理等級，可選擇換模型。
+- 新增 `pmr serve` 本機轉接服務：改得了 API 網址的工具填模型 `auto` 就能逐題分流。
+- mod 的模型名稱可自訂，分級模型叫不動時改用目前模型；CodeBuddy Code 也能載入。
 - 同一對話看前文：承接、上一題失敗往上升級。
 - 分級器可替換：離線規則（預設）、Claude Code、Anthropic API、OpenAI 相容服務、自訂程式。
 - 新聊天依難度自動換模型（預設關閉），同系列自動取最新版。

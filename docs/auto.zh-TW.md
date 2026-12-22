@@ -17,7 +17,36 @@ python3 scripts/orca/setup.py install --agent all --workspace /path/to/project
 
 只用 Claude Code 的話，可以改裝 [mod](../mod/README.md)，終端機版就能每題調整推理等級與模型。它不讀上面的 `auto.json`，開關用 `/pmr`。
 
-Codex 與 Antigravity 目前只在 Orca 聊天中自動分流。在它們自己的終端機介面，2026-12-22 查到的官方掛勾文件沒有可以改當題模型或推理等級的輸出欄位。
+Codex 與 Antigravity 目前只在 Orca 聊天中自動分流。在它們自己的終端機介面，2026-12-22 查到的官方掛勾文件沒有可以改當題模型或推理等級的輸出欄位；可以讓工具改接下面的本機轉接服務。
+
+## 本機轉接服務（`pmr serve`）
+
+給沒有 Mods 的工具用。工具把 API 網址指到本機、模型填 `auto`，就逐題挑模型和推理等級。支援 chat completions、responses、messages 三種格式，不做格式轉換，上游要收得下工具送的格式。
+
+在 `auto.json` 加：
+
+```json
+{"serve": {"upstream": "https://api.openai.com/v1",
+           "levels": {"low": "你的小模型", "medium": "你的小模型", "high": "你的大模型", "xhigh": "你的大模型"}}}
+```
+
+然後 `pmr serve`（預設埠 8790）。工具的 API 網址填 `http://127.0.0.1:8790/v1`（要填完整路徑的工具填 `http://127.0.0.1:8790/v1/chat/completions`），模型填 `auto`。
+
+| 欄位 | 預設 | 作用 |
+|---|---|---|
+| `levels` | 必填 | 各難度用哪個模型，由 Low 到 Extra High 代表由弱到強 |
+| `upstream` | OpenAI | 真正的模型服務 |
+| `api_key_env` | 不設 | 不設就原樣轉送工具帶的金鑰。設了就改用這個環境變數，此時本機任何程式都能透過這個埠用你的金鑰 |
+| `model` | `auto` | 虛擬名稱。填別的模型名稱時原樣轉送 |
+| `effort` | `true` | 是否設定推理等級。上游拒收時依序退讓並記住 |
+| `port` | 8790 | |
+
+- 分級用同一份設定的 `classifier`，預設是離線規則，不用另外的模型。
+- 同一題的工具往返沿用同一個決定；同一段對話模型只往上換。狀態只放記憶體。
+- 只聽 `127.0.0.1`，不寫入提示詞；標準錯誤輸出每題印一行難度與模型。
+- 請用 API 金鑰。不要把訂閱方案的登入憑證經過它轉送。
+
+已用模擬的上游實測的客戶端：Codex CLI 0.178.0、Claude Code 2.1.355、CodeBuddy Code 2.191.3。**沒有**接過真的模型服務，WorkBuddy 桌面版與其他工具也沒有測。
 
 ## 1. 選分級器
 
