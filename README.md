@@ -45,7 +45,7 @@ Build the wheel and standalone zipapp locally:
 ```sh
 python3 build_backend.py
 python3 -m venv /tmp/pmr
-/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.1.0-py3-none-any.whl
+/tmp/pmr/bin/python -m pip install --no-index dist/prompt_model_router-2.2.0-py3-none-any.whl
 /tmp/pmr/bin/pmr --version
 python3 dist/pmr.pyz --version
 ```
