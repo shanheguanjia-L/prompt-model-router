@@ -9,7 +9,8 @@ import unittest
 from unittest.mock import patch
 
 from prompt_model_router import classifier, config, route, session, switching
-from scripts.orca import chat, codex, labels, scope
+from prompt_model_router import codex as native, labels
+from scripts.orca import chat, codex, scope
 
 FAKE = [sys.executable, "-c", "import sys,json; json.load(sys.stdin); print(4)"]
 IDS = ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2"]

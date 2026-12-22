@@ -4,6 +4,8 @@
 
 ## 未發布
 
+- 三個版本並列：Claude（mod）、Codex（`pmr codex`）、Gemini（`pmr gemini`），都不需要 Orca。見[三個版本](docs/three.zh-TW.md)。
+- 新增 `pmr switch on|off`，以及分級器 `own`：用聊天工具自己的小模型與登入判斷難度。
 - 新增 [Claude Code mod](mod/README.md)：不用 Orca，終端機版每題調整推理等級，可選擇換模型。
 - 新增 `pmr serve` 本機轉接服務：改得了 API 網址的工具填模型 `auto` 就能逐題分流。
 - mod 的模型名稱可自訂，分級模型叫不動時改用目前模型；CodeBuddy Code 也能載入。

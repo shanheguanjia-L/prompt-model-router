@@ -16,6 +16,13 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
 FORBIDDEN = ('opus','sonnet','haiku','gemini','flash','gpt-','o3','qwen','llama','deepseek','mistral','grok','kimi','glm')
+# 這個字也是工具與環境變數的名稱，後面接連字號或版本數字才是模型型號。
+MODEL_FORM = {'gemini': r'gemini(?:-|[ _]?\d)'}
+
+
+def model_literals(text):
+    return [(text[:match.start()].count('\n')+1, forbidden) for forbidden in FORBIDDEN
+            for match in re.finditer(MODEL_FORM.get(forbidden, re.escape(forbidden)), text, re.I)]
 
 
 def validate_schema(value, schema, location='$'):
@@ -76,9 +83,7 @@ def source_audit():
             continue
         text = path.read_text(encoding='utf-8')
         if path.suffix == '.py':
-            for forbidden in FORBIDDEN:
-                for match in re.finditer(re.escape(forbidden),text,re.I):
-                    literals.append(dict(file=str(path.relative_to(ROOT)),line=text[:match.start()].count('\n')+1,token=forbidden))
+            literals.extend(dict(file=str(path.relative_to(ROOT)),line=line,token=token) for line, token in model_literals(text))
             for node in ast.walk(ast.parse(text)):
                 names = [alias.name for alias in node.names] if isinstance(node,ast.Import) else [node.module] if isinstance(node,ast.ImportFrom) and not node.level else []
                 for name in names:

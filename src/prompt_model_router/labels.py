@@ -1,4 +1,4 @@
-"""僅在傳給 Orca 的正式回答標記 Codex 回合設定，保留原始對話檔案。"""
+"""在回覆開頭標出這一題實際用的推理等級與模型，只改顯示，不改對話紀錄。"""
 
 import json
 from pathlib import Path

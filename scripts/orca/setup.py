@@ -34,7 +34,6 @@ def bundle(dest):
             "__init__.py",
             "bridge.py",
             "chat.py",
-            "labels.py",
             "codex.py",
             "scope.py",
         ):

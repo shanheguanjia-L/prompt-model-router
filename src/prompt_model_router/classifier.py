@@ -103,7 +103,12 @@ def _compatible(data, settings, timeout):
     return out["choices"][0]["message"]["content"]
 
 
-BACKENDS = {"claude-cli": _cli, "command": _command, "anthropic": _messages, "openai": _compatible}
+def _own(data, settings, timeout):
+    """聊天工具自己的小模型，由 pmr codex、pmr gemini 接上。其他場合沒有接就退回規則。"""
+    return settings["ask"](SYSTEM, data, timeout) if settings.get("ask") else None
+
+
+BACKENDS = {"own": _own, "claude-cli": _cli, "command": _command, "anthropic": _messages, "openai": _compatible}
 
 
 def classify(text, settings, asks=(), reply="", resumed=False):

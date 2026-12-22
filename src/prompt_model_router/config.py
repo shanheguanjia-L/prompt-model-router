@@ -35,15 +35,25 @@ def merge(base: dict, user: dict) -> dict:
     return result
 
 
-def load() -> dict:
+def _user() -> dict:
     file = path()
     try:
         user = json.loads(file.read_text(encoding="utf-8"))
         if not isinstance(user, dict):
             raise ValueError("最外層需為物件")
+        return user
     except FileNotFoundError:
-        return defaults()
+        return {}
     except (OSError, ValueError) as error:
         print(f"prompt-model-router：設定檔無法讀取，改用預設值。{file}: {error}", file=sys.stderr)
-        return defaults()
-    return merge(defaults(), user)
+        return {}
+
+
+def load() -> dict:
+    return merge(defaults(), _user())
+
+
+def load_own() -> dict:
+    """給 pmr codex、pmr gemini 用。使用者沒有自己選分級器時，用聊天工具自己的小模型。"""
+    user = _user()
+    return merge(defaults(), {"classifier": {"type": "own"}, **user})

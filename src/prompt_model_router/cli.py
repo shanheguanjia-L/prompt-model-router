@@ -21,6 +21,13 @@ def main(argv=None) -> int:
             return run_hook(arguments[1:])
         except Exception:
             return 0
+    # 後面的參數原樣交給官方程式，不由這裡解讀。
+    if arguments and arguments[0] == "codex":
+        from .codex import run
+        return run(arguments[1:])
+    if arguments and arguments[0] == "gemini":
+        from .gemini import run
+        return run(arguments[1:])
     from . import evaluate
     from .core import format_human
     from .i18n import translate
@@ -52,6 +59,10 @@ def main(argv=None) -> int:
     examine = commands.add_parser("exam", help="用標好的題目考目前設定的分級器")
     examine.add_argument("cases")
     examine.add_argument("--workers", type=int, default=4)
+    commands.add_parser("codex", help="照常用 Codex，每題自動調推理等級。後面可接 codex 自己的參數")
+    commands.add_parser("gemini", help="用 Gemini，每題自動調推理等級")
+    switch = commands.add_parser("switch", help="自動換模型的開關，預設關")
+    switch.add_argument("state", choices=("on", "off"))
     gateway = commands.add_parser("serve", help="啟動本機轉接服務，模型填 auto 就逐題分流")
     gateway.add_argument("--port", type=int)
     simple = commands.add_parser("setup", help="一行填好轉接服務要用的模型")
@@ -82,6 +93,10 @@ def main(argv=None) -> int:
             from . import easy
             _dump(easy.setup({level: getattr(args, level) for level in LEVELS}, args.upstream))
             return 0
+        if args.command == "switch":
+            from . import easy
+            _dump(easy.switch(args.state == "on"))
+            return 0
         if args.command == "autostart":
             import subprocess
             from . import easy
@@ -107,6 +122,8 @@ def main(argv=None) -> int:
                     file.parent.mkdir(parents=True, exist_ok=True)
                     with open(file, "x", encoding="utf-8") as stream:
                         value = config.defaults()
+                        # 不寫死分級器，pmr codex 與 pmr gemini 才會用各自的小模型。
+                        del value["classifier"]
                         import locale
                         import os
                         tag = os.environ.get("LC_ALL") or os.environ.get("LANG") or locale.getlocale()[0] or ""
@@ -117,8 +134,8 @@ def main(argv=None) -> int:
                 if args.test:
                     from .classifier import classify
                     used = value["classifier"]
-                    answer = classify("What is 2 + 2?", used) if used.get("type") != "rules" else None
-                    ok = used.get("type") == "rules" or answer is not None
+                    answer = classify("What is 2 + 2?", used) if used.get("type") not in ("rules", "own") else None
+                    ok = used.get("type") in ("rules", "own") or answer is not None
                     _dump(dict(classifier=used.get("type"), answer=answer, ok=ok))
                     return 0 if ok else 1
                 _dump(dict(path=str(config.path()), settings=value))

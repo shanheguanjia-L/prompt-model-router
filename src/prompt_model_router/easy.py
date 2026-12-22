@@ -24,8 +24,8 @@ MEANING = {401: "金鑰不對或沒填。請在你的 AI 工具設定裡重新�
            502: "連不到模型服務，請檢查網路和網址"}
 
 
-def setup(names: dict, upstream=None) -> dict:
-    """把模型名稱寫進設定檔，其他設定保留。原檔先備份。"""
+def _edit(change) -> dict:
+    """改設定檔的一部分，其他設定保留。原檔先備份。change 收到目前內容，回傳要換掉的欄位。"""
     file = config.path()
     value, backup = {}, None
     if file.exists():
@@ -33,17 +33,31 @@ def setup(names: dict, upstream=None) -> dict:
         if not isinstance(value, dict):
             raise ValueError("設定檔最外層需為物件")
         backup = file.with_name(file.name + time.strftime(".bak-%Y%m%d-%H%M%S"))
-    chosen = {**value.get("serve", {}), "levels": {k: v for k, v in names.items() if v}}
-    if upstream:
-        chosen["upstream"] = upstream
-    serve.options(dict(serve=chosen))
+    value = {**value, **change(value)}
     if backup:
         shutil.copy2(file, backup)
     file.parent.mkdir(parents=True, exist_ok=True)
     draft = file.with_name(file.name + ".new")
-    draft.write_text(json.dumps({**value, "serve": chosen}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    draft.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(draft, file)
     return dict(path=str(file), backup=str(backup) if backup else None)
+
+
+def setup(names: dict, upstream=None) -> dict:
+    """把轉接服務要用的模型名稱寫進設定檔。"""
+    def change(value):
+        chosen = {**value.get("serve", {}), "levels": {k: v for k, v in names.items() if v}}
+        if upstream:
+            chosen["upstream"] = upstream
+        serve.options(dict(serve=chosen))
+        return dict(serve=chosen)
+
+    return _edit(change)
+
+
+def switch(on: bool) -> dict:
+    """pmr codex、pmr gemini 要不要自動換模型。"""
+    return dict(switching=on, **_edit(lambda value: dict(switching=on)))
 
 
 def _command() -> list:

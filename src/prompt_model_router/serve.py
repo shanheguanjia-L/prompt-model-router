@@ -22,9 +22,10 @@ from .session import Session
 DEFAULTS = dict(port=8790, model="auto", upstream="https://api.openai.com/v1", api_key_env=None,
                 levels={}, effort=True, timeout=600)
 PATHS = {"/chat/completions": "chat", "/responses": "responses", "/messages": "messages"}
-_INJECTED = re.compile(r"<(system-reminder|environment_context|environment_details|user_instructions)\b[^>]*>.*?</\1>", re.S)
+_INJECTED = re.compile(r"<(system-reminder|environment_context|environment_details|user_instructions|session_context"
+                       r"|hook_context)\b[^>]*>.*?</\1>", re.S)
 # 有些工具把使用者打的字另外包起來，有這個標籤就只看裡面。
-_TYPED = re.compile(r"<user_query>(.*?)</user_query>", re.S)
+_TYPED = re.compile(r"<(?:user_query|USER_REQUEST)>(.*?)</(?:user_query|USER_REQUEST)>", re.S)
 _RESPONSE_ID = re.compile(rb'"id"\s*:\s*"(resp_[A-Za-z0-9_-]+)"')
 _DROP = {"host", "content-length", "connection", "accept-encoding", "origin", "referer", "transfer-encoding"}
 

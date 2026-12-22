@@ -13,11 +13,9 @@ python3 scripts/orca/setup.py install --agent all --workspace /path/to/project
 
 `--agent all` 會安裝找得到的代理，找不到的逐一回報。`PMR_CONFIG` 可指定設定檔位置。工作區裡的檔案不會被當成設定讀取，複製來的倉庫無法把你的提示詞導到別處。改完設定要開新聊天。
 
-## Claude Code mod（不用 Orca）
+## 不用 Orca
 
-只用 Claude Code 的話，可以改裝 [mod](../mod/README.md)，終端機版就能每題調整推理等級與模型。它不讀上面的 `auto.json`，開關用 `/pmr`。
-
-Codex 與 Antigravity 目前只在 Orca 聊天中自動分流。在它們自己的終端機介面，2026-12-22 查到的官方掛勾文件沒有可以改當題模型或推理等級的輸出欄位；可以讓工具改接下面的本機轉接服務。
+Claude Code、Codex、Gemini 各有自己的版本，見[三個版本](three.zh-TW.md)。Claude 的 [mod](../mod/README.md) 不讀上面的 `auto.json`；`pmr codex` 與 `pmr gemini` 會讀。
 
 ## 本機轉接服務（`pmr serve`）
 
@@ -86,6 +84,7 @@ LiteLLM 發布過惡意版本（PyPI 的 1.82.7、1.82.8、1.107.0），2026-12 
 | `type` | 用什麼 | 必填 | 選填 |
 |---|---|---|---|
 | `rules`（預設） | 離線關鍵字規則 | 無 | |
+| `own`（`pmr codex`、`pmr gemini` 的預設） | 聊天工具自己的小模型與登入。只有這兩個指令能用 | 無 | `model`、`timeout` |
 | `claude-cli` | 已登入的 Claude Code | `model` | `executable`、`timeout` |
 | `anthropic` | Anthropic API 金鑰 | `model` | `api_key_env`、`effort`、`url`、`timeout` |
 | `openai` | 任何 OpenAI 相容服務，含本機模型 | `model` | `url`、`api_key_env`、`timeout` |

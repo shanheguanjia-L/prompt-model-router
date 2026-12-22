@@ -4,7 +4,7 @@ from prompt_model_router import config
 from prompt_model_router.effort import LEVELS
 from prompt_model_router.session import Session, nearest
 from prompt_model_router.switching import Switch
-from .labels import EXISTING, NAMES, header
+from prompt_model_router.labels import EXISTING, NAMES, header
 from .scope import paused
 
 HEADER = "[End of prior conversation context. Respond to the user’s message below.]"

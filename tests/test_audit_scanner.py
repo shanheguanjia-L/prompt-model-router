@@ -15,6 +15,13 @@ from tools.audit_acceptance_boundaries import fixture_prompts, fragments, overla
 
 
 class AuditScannerTests(unittest.TestCase):
+    def test_model_names_are_caught_but_tool_names_are_not(self):
+        from tools.audit import model_literals
+        for text in ("gemini-4-neon", "Gemini 2.5", "gemini_3", 'startswith("gemini-")', "claude-sonnet-5-6", "gpt-6"):
+            self.assertTrue(model_literals(text), text)
+        for text in ("pmr gemini", "GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL", "from .gemini import run"):
+            self.assertEqual(model_literals(text), [], text)
+
     def test_data_lexicon_and_python_share_full_scan(self):
         with tempfile.TemporaryDirectory(prefix="pmr-audit-scan-") as temporary:
             root = Path(temporary)
