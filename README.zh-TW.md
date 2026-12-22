@@ -4,9 +4,34 @@
 
 [英文主頁](README.md) · [Orca](docs/integration/orca.md) · [設計說明](docs/zh-TW/design.md) · [整合說明](docs/integration/README.md) · [變更紀錄](CHANGELOG.md)
 
+## 三個版本：Claude、Codex、Gemini
+
+看懂每一題有多難，自動調整推理等級；打開開關後，也會自動換模型。難度由該工具自己的模型判斷，用你原本的登入。回覆開頭會標出這題實際用的等級。
+
+| 版本 | 怎麼用 | 畫面 |
+|---|---|---|
+| Claude | `claude plugin install prompt-model-router --marketplace shanheguanjia-L/prompt-model-router`，之後照常用 `claude` | 官方 Claude Code |
+| Codex | 把 `codex` 改成 `pmr codex`，後面的參數照舊 | 官方 Codex |
+| Gemini（Google 帳號） | `pmr gemini` | 簡單的聊天視窗，經官方 ACP 介面 |
+| Gemini（API 金鑰） | 設好 `GEMINI_API_KEY`，執行 `pmr gemini` | 官方 Antigravity CLI 或 Gemini CLI |
+
+自動換模型預設關閉：Claude 在外掛設定打開，Codex 與 Gemini 執行 `pmr switch on`。細節與限制見[三個版本](docs/three.zh-TW.md)。
+
+## 不熟電腦？讓你的 AI 幫你裝
+
+把這句話貼給能操作電腦的 AI（例如 Claude Code、Codex、Antigravity）：
+
+> 請讀 https://github.com/shanheguanjia-L/prompt-model-router/blob/main/docs/ai-install.md ，照著幫我裝好，裝完用白話告訴我結果。
+
+你只需要回答問題。需要金鑰時由你自己貼在 AI 工具的設定裡，不要貼在對話中。
+
 ## 推理等級預覽
 
 `pmr effort` 可以在本機判斷一題需要的推理等級，再按可選上限調整。例如「除錯偶發死鎖」建議 Extra High，若模型只到 High，會同時列出兩個值。[Orca 選用整合](docs/integration/orca.md) 可在 macOS、Windows 和 Linux 原生聊天自動選檔並顯示已確認的代理設定。
+
+## 自動分流（選用）
+
+在 Orca 聊天中可以看前文判斷難度、用你指定的分級器、自動換模型。分級器可接 Claude Code 登入、API 金鑰、任何 OpenAI 相容服務或你自己的程式，其他工具可呼叫 `pmr route`。分級器和換模型預設都關閉。詳見[自動分流](docs/auto.zh-TW.md)。
 
 ## 執行需求
 

@@ -34,7 +34,6 @@ def bundle(dest):
             "__init__.py",
             "bridge.py",
             "chat.py",
-            "labels.py",
             "codex.py",
             "scope.py",
         ):
@@ -247,17 +246,24 @@ if __name__ == "__main__":
     parser.add_argument(
         "action", choices=("plan", "install", "status", "on", "off", "remove", "clean")
     )
-    parser.add_argument("--agent", choices=AGENTS, required=True)
+    parser.add_argument("--agent", choices=(*AGENTS, "all"), required=True)
     parser.add_argument("--workspace", type=Path, action="append")
     parser.add_argument("--executable")
     parser.add_argument("--client", type=Path)
-    try:
-        run(parser.parse_args())
-    except (
-        OSError,
-        ValueError,
-        KeyError,
-        sqlite3.Error,
-        subprocess.SubprocessError,
-    ) as error:
-        parser.exit(1, f"未完成，請核對設定。{error}\n")
+    options = parser.parse_args()
+    if options.agent == "all" and options.executable:
+        parser.error("--agent all 不能搭配 --executable")
+    failed = []
+    for agent in AGENTS if options.agent == "all" else (options.agent,):
+        try:
+            run(argparse.Namespace(**{**vars(options), "agent": agent}))
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            sqlite3.Error,
+            subprocess.SubprocessError,
+        ) as error:
+            failed.append(f"{agent}: {error}")
+    if failed:
+        parser.exit(1, "未完成，請核對設定。\n" + "\n".join(failed) + "\n")

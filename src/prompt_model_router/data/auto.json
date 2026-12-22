@@ -1,0 +1,22 @@
+{
+  "language": "zh-TW",
+  "context": true,
+  "classifier": {"type": "rules"},
+  "switching": false,
+  "models": {
+    "claude": {
+      "ladder": ["haiku", "sonnet", "opus", "fable"],
+      "levels": {"low": "sonnet", "medium": "sonnet", "high": "opus", "xhigh": "opus"}
+    },
+    "codex": {
+      "ladder": ["luna", "sol", "astra"],
+      "levels": {"low": "sol", "medium": "sol", "high": "astra", "xhigh": "astra"}
+    },
+    "antigravity": {
+      "ladder": ["hydrogen", "neon", "carbon"],
+      "levels": {"low": "hydrogen", "medium": "neon", "high": "neon", "xhigh": "neon"},
+      "skip": ["orchestrator"]
+    }
+  },
+  "serve": {}
+}

@@ -18,9 +18,15 @@ def encode(data):
 
 
 class Pipe:
-    def __init__(self, child, agent, roots):
+    def __init__(self, child, agent, roots, command=None, resumed=False):
+        from prompt_model_router import config
         from .chat import Claude, Antigravity
         from .codex import Router
+
+        settings = config.load()
+        # 分級器用本機 Claude 時，沿用安裝時記下的原廠執行檔。
+        if agent == "claude" and command:
+            settings["classifier"].setdefault("executable", command)
 
         self.child = child
         self.claude = agent == "claude"
@@ -29,11 +35,13 @@ class Pipe:
         self.seq = 0
         self.waiting = {}
         if self.codex:
-            self.router = Router(Path.cwd().resolve())
+            self.router = Router(Path.cwd().resolve(), settings)
         elif self.claude:
-            self.router = Claude(self.rpc)
+            self.router = Claude(self.rpc, settings, resumed)
         else:
-            self.router = Antigravity(self.rpc, lambda cwd: in_scope(cwd, roots))
+            self.router = Antigravity(
+                self.rpc, lambda cwd: in_scope(cwd, roots), settings
+            )
 
     def write(self, data):
         view = memoryview(data)
@@ -205,4 +213,9 @@ def start():
         for name in ("SIGINT", "SIGTERM", "SIGHUP"):
             if hasattr(signal, name):
                 signal.signal(getattr(signal, name), stop)
-        return Pipe(child, agent, roots).run()
+        resumed = any(
+            a.split("=")[0] in ("--resume", "-r", "--continue", "-c")
+            for a in sys.argv[1:]
+        )
+        command = [config["executable"], *config.get("prefix", ())]
+        return Pipe(child, agent, roots, command, resumed).run()

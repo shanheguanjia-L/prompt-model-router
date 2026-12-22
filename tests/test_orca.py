@@ -9,7 +9,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from scripts.orca import chat as c, codex, scope
-from scripts.orca.labels import ReplyLabel, recorded_effort
+from prompt_model_router import codex as native
+from prompt_model_router.labels import ReplyLabel, recorded_effort
 from scripts.orca.bridge import Pipe
 
 
@@ -356,7 +357,7 @@ class CodexTests(unittest.TestCase):
         self.base = Path(folder.name).resolve()
         for p in [
             patch.object(codex, "paused", return_value=False),
-            patch.object(codex, "supported", return_value=set(c.LEVELS)),
+            patch.object(native, "supported", return_value=set(c.LEVELS)),
         ]:
             p.start()
             self.addCleanup(p.stop)

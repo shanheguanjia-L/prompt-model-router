@@ -21,6 +21,13 @@ def main(argv=None) -> int:
             return run_hook(arguments[1:])
         except Exception:
             return 0
+    # 後面的參數原樣交給官方程式，不由這裡解讀。
+    if arguments and arguments[0] == "codex":
+        from .codex import run
+        return run(arguments[1:])
+    if arguments and arguments[0] == "gemini":
+        from .gemini import run
+        return run(arguments[1:])
     from . import evaluate
     from .core import format_human
     from .i18n import translate
@@ -45,6 +52,26 @@ def main(argv=None) -> int:
     effort.add_argument("--supported", default=",".join(LEVELS), help="逗號分隔，空字串代表不支援")
     effort.add_argument("--json", action="store_true")
     commands.add_parser("hook")
+    commands.add_parser("route", help="從標準輸入讀 JSON，回傳難度、檔位與模型")
+    configure = commands.add_parser("config", help="顯示目前設定")
+    configure.add_argument("--init", action="store_true", help="建立設定檔，不覆蓋既有檔案")
+    configure.add_argument("--test", action="store_true", help="實際呼叫一次分級器，確認接得上")
+    examine = commands.add_parser("exam", help="用標好的題目考目前設定的分級器")
+    examine.add_argument("cases")
+    examine.add_argument("--workers", type=int, default=4)
+    commands.add_parser("codex", help="照常用 Codex，每題自動調推理等級。後面可接 codex 自己的參數")
+    commands.add_parser("gemini", help="用 Gemini，每題自動調推理等級")
+    switch = commands.add_parser("switch", help="自動換模型的開關，預設關")
+    switch.add_argument("state", choices=("on", "off"))
+    gateway = commands.add_parser("serve", help="啟動本機轉接服務，模型填 auto 就逐題分流")
+    gateway.add_argument("--port", type=int)
+    simple = commands.add_parser("setup", help="一行填好轉接服務要用的模型")
+    for level in LEVELS:
+        simple.add_argument("--" + level, metavar="模型名稱")
+    simple.add_argument("--upstream", metavar="網址")
+    starting = commands.add_parser("autostart", help="轉接服務開機自動啟動")
+    starting.add_argument("state", choices=("on", "off"))
+    commands.add_parser("check", help="用白話檢查轉接服務是否正常")
     models = commands.add_parser("models")
     model_commands = models.add_subparsers(dest="model_command", required=True)
     listing = model_commands.add_parser("list")
@@ -62,6 +89,66 @@ def main(argv=None) -> int:
     evaluation.add_argument("--fail-under")
     args = parser.parse_args(arguments)
     try:
+        if args.command == "setup":
+            from . import easy
+            _dump(easy.setup({level: getattr(args, level) for level in LEVELS}, args.upstream))
+            return 0
+        if args.command == "switch":
+            from . import easy
+            _dump(easy.switch(args.state == "on"))
+            return 0
+        if args.command == "autostart":
+            import subprocess
+            from . import easy
+            try:
+                _dump(easy.autostart(args.state == "on"))
+            except subprocess.CalledProcessError as error:
+                print("無法設定自動啟動：" + (error.stderr or b"").decode(errors="replace")[:300], file=sys.stderr)
+                return 1
+            return 0
+        if args.command == "check":
+            from . import easy
+            ok, lines = easy.check()
+            print("\n".join(lines))
+            return 0 if ok else 1
+        if args.command == "serve":
+            from . import config, serve
+            return serve.run(config.load(), args.port)
+        if args.command in ("route", "config", "exam"):
+            from . import config
+            if args.command == "config":
+                if args.init:
+                    file = config.path()
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    with open(file, "x", encoding="utf-8") as stream:
+                        value = config.defaults()
+                        # 不寫死分級器，pmr codex 與 pmr gemini 才會用各自的小模型。
+                        del value["classifier"]
+                        import locale
+                        import os
+                        tag = os.environ.get("LC_ALL") or os.environ.get("LANG") or locale.getlocale()[0] or ""
+                        if not tag.lower().startswith(("zh", "chinese")):
+                            value["language"] = "en"
+                        json.dump(value, stream, ensure_ascii=False, indent=2)
+                value = config.load()
+                if args.test:
+                    from .classifier import classify
+                    used = value["classifier"]
+                    answer = classify("What is 2 + 2?", used) if used.get("type") not in ("rules", "own") else None
+                    ok = used.get("type") in ("rules", "own") or answer is not None
+                    _dump(dict(classifier=used.get("type"), answer=answer, ok=ok))
+                    return 0 if ok else 1
+                _dump(dict(path=str(config.path()), settings=value))
+                return 0
+            from .route import exam, read_cases, route
+            if args.command == "route":
+                request = json.loads(sys.stdin.read(2_000_000))
+                if not isinstance(request, dict):
+                    raise ValueError("需要 JSON 物件")
+                _dump(route(request, config.load()))
+            else:
+                _dump(exam(read_cases(args.cases), config.load(), args.workers))
+            return 0
         if args.command == "effort":
             from dataclasses import asdict
             if args.prompt and args.stdin:

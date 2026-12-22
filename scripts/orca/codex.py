@@ -1,40 +1,18 @@
 """Orca 的原生 Codex 協定。只改互動式使用者回合的兩個推理欄位。"""
 
 import json
-import os
 from pathlib import Path
-from prompt_model_router.effort import LEVELS, choose_effort
+from prompt_model_router import config
+from prompt_model_router.codex import Turns
 from .chat import content_text
-from .labels import ReplyLabel
 from .scope import paused, LIMIT
 
 
-def supported(model):
-    try:
-        cache = (
-            Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-            / "models_cache.json"
-        )
-        rows = json.loads(cache.read_bytes())["models"]
-        matches = [
-            m
-            for m in rows
-            if (m["slug"] == model if model else m.get("visibility") == "list")
-        ]
-        choices = [
-            {v["effort"] for v in m["supported_reasoning_levels"]} for m in matches
-        ]
-        return set.intersection(*choices) if choices else set()
-    except Exception:
-        return set()
-
-
-class Router:
-    def __init__(self, cwd):
+class Router(Turns):
+    def __init__(self, cwd, settings=None):
+        super().__init__(settings or config.load())
         self.cwd = cwd
-        self.label = ReplyLabel()
-        self.orca = self.eligible = False
-        self.previous = {}
+        self.orca = self.eligible = self.resumed = False
         self.model = None
         self.display_thread = None
 
@@ -61,6 +39,7 @@ class Router:
         if not self.orca:
             return line
         if method in {"thread/start", "thread/resume", "thread/fork"}:
+            self.resumed = method != "thread/start"
             self.display_thread = None
             self.eligible = False
             folder = p.get("cwd")
@@ -82,35 +61,16 @@ class Router:
         if p.get("outputSchema") is not None:
             return line
         self.display_thread = p["threadId"]
+        self.label.model = None
         if paused():
             return line
         mode = p.get("collaborationMode") or {}
-        settings = mode.get("settings")
         if mode.get("mode") not in {"default", "plan"} or not isinstance(
-            settings, dict
+            mode.get("settings"), dict
         ):
             return line
-        model = settings.get("model") or p.get("model") or self.model
-        allowed = supported(model)
-        if not allowed:
+        if not self.rewrite(p, content_text(p["input"]), self.model, self.resumed):
             return line
-        if any(
-            v not in (*LEVELS, "max", None)
-            for v in (p.get("effort"), settings.get("reasoning_effort"))
-        ):
-            return line
-        text = content_text(p["input"])
-        thread = p["threadId"]
-        choice = choose_effort(
-            text, previous=self.previous.get(thread), supported=allowed
-        )
-        if choice.selected is None:
-            initial = settings.get("reasoning_effort") or p.get("effort")
-            if choice.source == "manual" and initial in LEVELS:
-                self.previous[thread] = initial
-            return line
-        p["effort"] = settings["reasoning_effort"] = choice.selected
-        self.previous[thread] = choice.selected
         return (
             json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
         )

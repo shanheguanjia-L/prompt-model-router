@@ -2,6 +2,20 @@
 
 本檔採用 Keep a Changelog 的版本分區方式。
 
+## 未發布
+
+- 三個版本並列：Claude（mod）、Codex（`pmr codex`）、Gemini（`pmr gemini`），都不需要 Orca。見[三個版本](docs/three.zh-TW.md)。
+- 新增 `pmr switch on|off`，以及分級器 `own`：用聊天工具自己的小模型與登入判斷難度。
+- 新增 [Claude Code mod](mod/README.md)：不用 Orca，終端機版每題調整推理等級，可選擇換模型。
+- 新增 `pmr serve` 本機轉接服務：改得了 API 網址的工具填模型 `auto` 就能逐題分流。
+- mod 的模型名稱可自訂，分級模型叫不動時改用目前模型；CodeBuddy Code 也能載入。
+- `pmr serve` 每個級別可各自指定服務網址與金鑰；工具的金鑰只送給預設服務。
+- 新增 `pmr setup`、`pmr autostart`、`pmr check` 與給 AI 助理照做的[安裝步驟](docs/ai-install.md)。
+- 同一對話看前文：承接、上一題失敗往上升級。
+- 分級器可替換：離線規則（預設）、Claude Code、Anthropic API、OpenAI 相容服務、自訂程式。
+- 新聊天依難度自動換模型（預設關閉），同系列自動取最新版。
+- 新增 `pmr route`、`pmr config`、`pmr exam`、安裝器 `--agent all`、英文回覆標籤。
+
 ## [2.1.0] - 2026-12-20
 
 - 發布離線推理選檔、命令列、Python SDK 與 [Orca 原生聊天整合](docs/integration/orca.md)。整合仍屬實驗功能，支援 Codex、Claude Code 與透過 Antigravity 使用的 Gemini。

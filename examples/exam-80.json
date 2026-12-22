@@ -1,0 +1,506 @@
+[
+ {
+  "prompt": "我們有張 payments 表大概 21 億筆，主鍵當初開 int 快爆了，要換成 bigint。有 6 張表 FK 指過來，下游還有 logical replication 在吃，服務不能停、一筆都不能掉，中途出事要能退回去。Postgres 13，幫我寫完整的遷移步驟跟 SQL",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "What does HTTP 429 mean?",
+  "level": "low"
+ },
+ {
+  "prompt": "袋子裡有 5 顆紅球、4 顆白球、3 顆藍球，一次抽 3 顆，至少有兩顆同色的機率是多少？要列算式",
+  "level": "medium"
+ },
+ {
+  "prompt": "Java 服務跑在 k8s，limit 設 1GB，-Xmx 是 512m，每隔五六個小時就被 OOMKilled 一次。可是我看 heap 都只用到 300MB 左右，GC log 也很正常，流量沒有特別高。到底是誰把記憶體吃掉的？要怎麼一步一步查？",
+  "level": "high"
+ },
+ {
+  "prompt": "昨天半夜 production 整個掛掉，主管超火，客服電話被打爆，我們五個人弄到早上六點才救回來，資料還好沒掉。現在主管叫我寫一份 postmortem，內容我都整理好了，時間軸、原因、改善項目都有，也給同事看過了。只是標題想用中文，postmortem 在這種情境中文一般怎麼翻？",
+  "level": "low"
+ },
+ {
+  "prompt": "a、b 是正整數，如果 ab+1 整除 a²+b²，證明商一定是完全平方數",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "Write a bash script that gzips .log files in /var/log/myapp older than 7 days and deletes the .gz ones older than 30 days. Add a --dry-run flag please.",
+  "level": "medium"
+ },
+ {
+  "prompt": "財務報表的月營收跟我們資料倉儲算出來的每個月都差 0.2%~0.4%，有時候多有時候少。訂單來源有台灣跟美國站，有退款、有外幣，ETL 每天凌晨兩點跑。我該怎麼查出差在哪？請照最可能的原因排順序，每個都要講怎麼驗證",
+  "level": "high"
+ },
+ {
+  "prompt": "MySQL 8，employees 表有 id, name, dept_id, salary，想撈每個部門薪水前三高的人，同薪水要算同名次，SQL 怎麼寫",
+  "level": "medium"
+ },
+ {
+  "prompt": "黎曼猜想是哪一年提出來的啊",
+  "level": "low"
+ },
+ {
+  "prompt": "幫我用 C++ 寫一個 lock-free 的 queue，多個 producer 多個 consumer，長度不能設上限，節點用完要真的釋放記憶體，不能只靠 seq_cst 混過去，每個 memory order 都要說明為什麼夠",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "Our integration tests pass locally and pass in CI when run serially, but with 4 parallel workers about 1 in 15 runs fails with \"duplicate key value violates unique constraint\". Each test already runs in a transaction that gets rolled back. It's never the same test twice. What's likely going on and how do I narrow it down?",
+  "level": "high"
+ },
+ {
+  "prompt": "昨天那台機器 kernel panic，log 跟 core dump 都丟給原廠分析了，這個不用管。我只是要回信給他們，要查現在跑的 kernel 是哪一版，指令是什麼？",
+  "level": "low"
+ },
+ {
+  "prompt": "寫個 python 腳本，掃一個資料夾（含子資料夾）找出內容一模一樣的檔案，先比大小再比 hash，最後列出每組重複的路徑跟可以省多少空間",
+  "level": "medium"
+ },
+ {
+  "prompt": "扣款那段我用 redis 鎖，30 秒過期，可是偶爾程式會卡住超過 30 秒，結果客人被扣兩次。金流商的 API 不支援 idempotency key，也沒有查詢交易的 API，timeout 的時候根本不知道有沒有扣成功。要怎麼改才能保證不會重複扣、也不會漏扣？",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "同一句 SQL 上禮拜都 50ms，這禮拜一開始變 20 秒，程式沒改版。EXPLAIN ANALYZE 看到 nested loop，預估 1 row 實際 83 萬 row，我跑過 ANALYZE 還是一樣。where 條件有 city 跟 zipcode 兩個欄位。Postgres 15，可能是什麼原因，要怎麼修比較好？",
+  "level": "high"
+ },
+ {
+  "prompt": "我有個 pandas df，欄位是 store, month, sales，一列是一間店一個月。想轉成每間店一列、每個月一欄，另外再出一張同樣格式的月增率表，缺的月份留空白不要補 0，程式怎麼寫",
+  "level": "medium"
+ },
+ {
+  "prompt": "Need a function that merges two copies of a folder tree that were edited offline. Users can create, rename, delete and move folders. Any number of devices, changes can arrive in any order, everyone has to end up with the same tree, no cycles and no lost folders. No central server. TypeScript, and explain why it always converges.",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "我在做一個機器學習的專案，資料前處理、模型訓練、超參數調整、部署都弄好了，準確率也有九成多，教授看過說可以。最後要把預測結果倒過來印，就是一個 python list 叫 preds，裡面大概一萬個數字，要從最後一個排到第一個，不用排序，一行怎麼寫？",
+  "level": "low"
+ },
+ {
+  "prompt": "我們是 4 個人的小團隊，後台要做全文搜尋，商品大概 300 萬筆，中文英文混在一起，每天更新 5 萬筆左右，搜尋結果最多可以慢 1 分鐘。現在只有一台 Postgres，沒有專職維運。要直接用 Postgres 做、還是上 Elasticsearch 或 Meilisearch？幫我比較中文斷詞、同步跟維運成本，給一個明確建議，也說什麼情況下該換",
+  "level": "high"
+ },
+ {
+  "prompt": "公司網站最近每天大概會跳個十幾次 502,都是隨機的,重新整理就好了。nginx 後面接 4 台 Node,CPU 跟記憶體看起來都很閒,Node 的 log 也沒有錯誤,nginx 那邊寫 upstream prematurely closed connection。是上個月把 nginx 改成 keepalive 連 upstream 之後才開始的,幫我找可能原因,還有要怎麼驗證",
+  "level": "high"
+ },
+ {
+  "prompt": "心肌梗塞的英文怎麼拼?",
+  "level": "low"
+ },
+ {
+  "prompt": "表弟又來跟我借五萬,上次借的兩萬還沒還。幫我寫一段 LINE 婉拒他,語氣不要太兇,過年還要見面,但也不要讓他覺得下個月再問就有機會",
+  "level": "medium"
+ },
+ {
+  "prompt": "1 到 1000 裡面有幾個數可以寫成兩個正整數的平方和?不要寫程式,直接算給我確切數字",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "Our Postgres orders table has an int4 primary key that's at about 2.05 billion and growing 3 million a day. Table is 1.8 TB, 11 other tables have foreign keys to it, there are two streaming replicas plus a logical replication feed to the warehouse, and we can afford maybe 30 seconds of downtime. Give me the full migration plan to bigint, including rollback at each step.",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "我跟你說我今天超衰的,早上出門就下雨,傘又放在公司,到捷運站發現悠遊卡沒錢,加值完剛好車開走。進公司主管又臨時說下午要跟日本客戶開會,簡報還是我做,中午連飯都沒吃。會議本來說兩點,後來客戶說他們那邊有事要延,改成日本時間下午四點半,然後同事還一直問我投影機的線在哪。反正現在總算可以坐下來喘口氣了。所以那個會是台灣時間幾點?",
+  "level": "low"
+ },
+ {
+  "prompt": "幫我開的小咖啡店設計一份顧客滿意度問卷,10 題以內,手機兩分鐘填得完,想知道客人對餐點、座位、價格的感覺,還有會不會再來。最後留一題開放式的",
+  "level": "medium"
+ },
+ {
+  "prompt": "我寫了一個台股當沖策略,回測三年 Sharpe 3.2、勝率 68%,上線兩個月卻賠了 9%。回測是用 1 分 K 收盤價成交,股票池是現在的台灣 50 成分股,手續費有算,滑價沒算,參數是用同一段三年資料調出來的。幫我判斷最可能是哪些地方出問題,要照什麼順序查",
+  "level": "high"
+ },
+ {
+  "prompt": "In one sentence, what does a margin call mean?",
+  "level": "low"
+ },
+ {
+  "prompt": "我爸去年確診中度失智,現在有時清醒有時不清醒。家裡想趁他還能簽名,把他名下的房子過戶給我,之後好賣掉付看護費。我還有一個妹妹在國外,還沒跟她講。這樣直接去辦可以嗎?要怎麼做才不會出事,稅大概會卡在哪?",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "客人訂的生日蛋糕我們送錯口味,他很生氣,在 Google 留了一星。幫我寫一則公開回覆,要道歉、說明會全額退款,還要請他私訊我們留聯絡方式,大概 100 字",
+  "level": "medium"
+ },
+ {
+  "prompt": "We ran a checkout test for three weeks. Variant B lifted conversion from 3.1% to 3.4% (p = 0.02), but revenue per visitor fell 4%. Traffic was meant to be split 50/50, yet B ended up with 53% of users, and a promo ran during week two. My boss wants to ship B on Monday. What should I check first, and would you ship it?",
+  "level": "high"
+ },
+ {
+  "prompt": "救命,正式環境的 Postgres 主庫硬碟 100% 滿了,已經寫不進去,pg_wal 佔了 400G。有一台 standby 上禮拜就斷線沒人理,replication slot 還在。備份最後一次成功是五天前。同事說直接把 pg_wal 裡面舊的檔案刪掉就好,我現在到底該怎麼做,一步一步講",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "Linux 的 rm -rf 裡面,那個 r 跟 f 分別代表什麼?",
+  "level": "low"
+ },
+ {
+  "prompt": "我手上有 1000 股某檔美股,成本 50 塊,現在 54。如果賣 10 口下個月到期、履約價 57.5 的 call,每股收 1.2 權利金,到期時股價在 48、54、57.5、65 的話,我分別賺賠多少?列個表給我,順便簡單說明這樣做的缺點",
+  "level": "medium"
+ },
+ {
+  "prompt": "我們做 B2B 軟體,120 個客戶,月費一律 8000。最大的 10 家用掉六成的客服跟主機成本,小客戶很少用但流失率一年 25%。老闆想明年全面漲 20%,業務說會跑掉一堆人。幫我評估該全面漲、分級收費,還是只漲大客戶,要說明假設,還有哪些數字得先去撈",
+  "level": "high"
+ },
+ {
+  "prompt": "Write a bash script I can run from cron every night: gzip any .log files in /var/log/myapp older than 2 days, delete the .gz files older than 30 days, and append a one-line summary to a separate log file.",
+  "level": "medium"
+ },
+ {
+  "prompt": "下面這段是房東傳來的,我只想知道押金是多少:「您好,房子在三樓,有電梯,坪數大約 12 坪,附冰箱、洗衣機、冷氣跟床架,床墊要自備。租金每月 16500,含管理費跟水費,電費一度 5 元,網路自己牽。押金 33000,簽約時付清,租期至少一年,提前解約要一個月前通知。可以養貓,不能養狗,不能開伙但可以用電磁爐。垃圾有子母車,機車位要另外登記,一個月 300。想看房的話平日晚上七點後或週末都可以。」",
+  "level": "low"
+ },
+ {
+  "prompt": "我賣了 20 組 SPY 的 call credit spread,賣的那腳已經深價內,買的那腳還在價外,明天除息,後天到期。帳戶現金只有 3 萬美金。我今天收盤前要怎麼處理?不動的話最慘會怎樣,除息跟到期那天的風險都幫我算進去",
+  "level": "xhigh"
+ },
+ {
+  "prompt": "家裡電費這兩個月突然從 2800 變 5200,用電習慣應該差不多。冰箱用了 14 年,上個月剛換電熱水器,樓上最近在裝潢,電表在一樓公共區。我想自己先查出是哪裡在吃電,再決定要不要叫水電,可以怎麼一步一步排除?",
+  "level": "high"
+ },
+ {
+  "prompt": "最後那句幫我翻成英文，我要貼到 Slack",
+  "level": "low",
+  "history": [
+   "我們主資料庫昨天半夜掛掉，幫我寫一份事故報告",
+   "影響範圍補上大概 3000 個用戶"
+  ],
+  "reply": "報告已補上影響範圍。最後一句目前是：「服務已於凌晨 3 點 40 分全面恢復，未發生資料遺失。」"
+ },
+ {
+  "prompt": "那改成 lock-free 的，多生產者多消費者，node 要能安全回收，不要用現成的 library",
+  "level": "xhigh",
+  "history": [
+   "C++ 的 queue 多執行緒一起用會壞掉嗎",
+   "那幫我寫一個用 mutex 包起來的版本"
+  ],
+  "reply": "這版用 std::mutex 加 condition_variable，多個執行緒同時 push、pop 都安全。一般流量下效能已經夠用。"
+ },
+ {
+  "prompt": "好啊幫我寫，檔名改成 2025-03-01_143022.jpg 這種格式，同一秒的後面加 _1 _2，沒有 EXIF 的就跳過然後最後列出來",
+  "level": "medium",
+  "history": [
+   "我手機照片備份到電腦了，檔名都是 IMG_ 開頭超亂",
+   "我會一點 Python"
+  ],
+  "reply": "可以用 Pillow 讀照片的 EXIF 拍攝時間，再拿來當檔名。要的話我可以直接寫給你。"
+ },
+ {
+  "prompt": "Node 都沒重啟，CPU 記憶體也正常。log 是 upstream prematurely closed connection while reading response header，而且幾乎都是 POST。nginx 有開 upstream keepalive，Node 那邊都預設值沒動過。到底是哪邊的問題，要怎麼證明？",
+  "level": "high",
+  "history": [
+   "我們 API 前面擋一層 nginx，後面是 Node，最近偶爾會噴 502",
+   "大概一天幾十次，流量低的時候反而比較多"
+  ],
+  "reply": "先確認 Node 有沒有重啟，也看一下 nginx 的 error log。把 502 那幾筆的訊息貼給我會比較好判斷。"
+ },
+ {
+  "prompt": "sorry, what does RPO stand for again?",
+  "level": "low",
+  "history": [
+   "Explain disaster recovery planning for a small SaaS",
+   "what targets should we set?"
+  ],
+  "reply": "For your size, an RPO of 1 hour and an RTO of 4 hours is a reasonable start. Revisit both once you have enterprise customers."
+ },
+ {
+  "prompt": "他現在嗎啡一天總共 90mg，腎功能也不太好，家裡有之前拿的吩坦尼貼片，那要貼幾微克的？嗎啡要什麼時候停？",
+  "level": "xhigh",
+  "history": [
+   "我爸癌末在家安寧，現在吃嗎啡止痛",
+   "他最近吞東西越來越困難"
+  ],
+  "reply": "吞嚥困難時，常見做法是改用貼片或皮下給藥。請儘快跟安寧團隊討論更換方式。"
+ },
+ {
+  "prompt": "那幫我寫一封 LINE 訊息給房東，語氣客氣但要讓他知道這很急，順便提到我上個月 15 號已經講過一次、有拍照，希望他這禮拜內找人來看",
+  "level": "medium",
+  "history": [
+   "租的房子浴室天花板漏水，房東要負責修嗎"
+  ],
+  "reply": "原則上房東有修繕義務，除非契約另有約定或是你造成的損壞。建議先用文字通知並保留紀錄。"
+ },
+ {
+  "prompt": "跑完兩週了，新版轉換率多 6% 有顯著，可是每位訪客平均營收反而少 3%，不顯著。分流設定是 50/50，實際進來是 50,900 跟 49,100。老闆問要不要上，我該怎麼判斷？",
+  "level": "high",
+  "history": [
+   "幫我看購物車改版的 A/B test 要跑多久"
+  ],
+  "reply": "以你們的流量，兩週左右可以測出轉換率 5% 的相對差異。中途不要因為看到顯著就提早停。"
+ },
+ {
+  "prompt": "先不管那個，我剛收到這封信有點長懶得看：「各位同仁好，因應年底盤點作業，倉儲部將於下週進行全面清查，期間領料流程會略作調整，請各單位提前備妥所需物料。另外原訂週三上午的跨部門協調會，因場地整修改至週四下午兩點，地點換到七樓大會議室，請各部門至少派一位代表出席，並攜帶上季的耗材統計表。停車場 B2 同時段也會進行地坪施工，開車的同仁請改停 B3。如有疑問請洽分機 2317，謝謝大家配合。」協調會改到什麼時候、在哪？",
+  "level": "low",
+  "history": [
+   "幫我想公司尾牙的公告"
+  ],
+  "reply": "公告草稿已完成，語氣走輕鬆路線。需要的話我可以再縮短。"
+ },
+ {
+  "prompt": "那如果要能離線編輯，兩台裝置各自搬頁面、刪頁面，上線後自動合併，不能有循環也不能掉資料，每台最後結果要一樣，合併邏輯要怎麼寫？",
+  "level": "xhigh",
+  "history": [
+   "我在做一個像 Notion 的筆記 app，頁面是樹狀結構",
+   "目前是存 parent_id，搬移頁面就改 parent_id"
+  ],
+  "reply": "單機或只靠伺服器排序的話，parent_id 這樣設計就夠了。搬移前記得檢查不要搬到自己的子頁面底下。"
+ },
+ {
+  "prompt": "nice, now write Jest tests for it. cover accents, emoji, multiple spaces, empty string, and strings that are only punctuation",
+  "level": "medium",
+  "history": [
+   "write a slugify function in JavaScript"
+  ],
+  "reply": "This version lowercases the input, strips accents, and replaces runs of non-alphanumeric characters with a single hyphen. Leading and trailing hyphens are trimmed."
+ },
+ {
+  "prompt": "了解。對了化療的英文怎麼拼",
+  "level": "low",
+  "history": [
+   "我阿姨下週要開始做化療，可以帶什麼去看她",
+   "她好像會住院幾天"
+  ],
+  "reply": "保暖的毯子、無香味的護唇膏和乳液都很實用。食物和鮮花請先問過病房，有些病人免疫力低不適合。"
+ },
+ {
+  "prompt": "now about 1 in 15 CI runs fails, always in test_invoice_total or test_refund but never both. passes locally even with -n 8. each worker has its own database, but they all share one redis and we freeze time in a session fixture. how do I track down the real cause instead of just adding retries?",
+  "level": "high",
+  "history": [
+   "Our CI is getting slow, how do I run pytest in parallel?",
+   "ok added pytest-xdist with -n 8"
+  ],
+  "reply": "Good, that should cut the wall time a lot. Watch for tests that share state, since they can now overlap."
+ },
+ {
+  "prompt": "B 欄是時薪，C 欄是加班時數，幫我寫 D 欄的公式，照你剛剛說的倍率分段算，四捨五入到整數，C 空白的話就顯示空白",
+  "level": "medium",
+  "history": [
+   "加班費平日怎麼算",
+   "那我用 Excel 記每天的加班時數可以嗎"
+  ],
+  "reply": "可以，一列一天，欄位放日期、時薪、加班時數就好。平日前 2 小時乘 1.34，第 3 小時起乘 1.67。"
+ },
+ {
+  "prompt": "對，就是這個。不能停機，轉帳一秒大概兩千筆，一塊錢都不能錯，出事還要能退回舊庫。幫我把整個搬遷步驟跟跨 shard 轉帳的做法排出來",
+  "level": "xhigh",
+  "history": [
+   "我們的錢包餘額現在存在單一台 MySQL，快撐不住了",
+   "打算照 user_id 分成 16 個 shard"
+  ],
+  "reply": "照 user_id 分片合理，單一用戶的查詢都會落在同一個 shard。比較麻煩的是跨用戶轉帳和搬遷期間的一致性。"
+ },
+ {
+  "prompt": "第 2 點拿掉，其他不要動",
+  "level": "low",
+  "history": [
+   "幫我列辭職前要注意的事"
+  ],
+  "reply": "1. 確認預告期天數\n2. 先存好半年生活費\n3. 整理交接文件\n4. 確認特休折現"
+ },
+ {
+  "prompt": "有一支報表從 2 秒變 90 秒，ANALYZE 跑過了。EXPLAIN 看到它估 1 筆、實際跑出 48 萬筆，然後選了 nested loop。條件是 region、city 跟 store_type 三個一起篩。關掉 nestloop 就變 3 秒，但我不想全域關。原因是什麼，怎麼修比較好？",
+  "level": "high",
+  "history": [
+   "Postgres 從 12 升到 16 要注意什麼",
+   "升完了，目前看起來正常"
+  ],
+  "reply": "太好了。接下來幾天可以留意慢查詢，也確認升級後有跑過 ANALYZE。"
+ },
+ {
+  "prompt": "兩天一夜，搭高鐵去，到了再叫計程車。我媽膝蓋不好不能走太多，我爸愛吃牛肉湯，第二天下午四點前要到高鐵站，幫我排一下",
+  "level": "medium",
+  "history": [
+   "下個月想帶爸媽去台南玩"
+  ],
+  "reply": "台南很適合長輩，景點集中、步調也慢。告訴我天數和交通方式，我可以幫你排行程。"
+ },
+ {
+  "prompt": "ok so I want to give the card up. I've held it 9 years, my net worth is about 2.3M USD including an apartment in Taipei my parents gifted me, and I never reported my Taiwan bank accounts. what order should I do things in so I don't get hit with a huge bill?",
+  "level": "xhigh",
+  "history": [
+   "I have a US green card but I've lived in Taiwan most of the last 10 years",
+   "do I still need to file US taxes?"
+  ],
+  "reply": "Yes, green card holders generally file on worldwide income until the status is formally ended. Living abroad does not end it by itself."
+ },
+ {
+  "prompt": "看中的那間 1450 萬，貸八成 30 年利率 2.3%，管理費一個月 3000。現在租金 2 萬 4，月收入 8 萬 5，頭期款不買房的話會放 ETF。我可能五到八年內會換工作去新竹，幫我算哪個划算，也告訴我哪個假設一變結論就會翻盤",
+  "level": "high",
+  "history": [
+   "我在想要買房還是繼續租",
+   "我 34 歲，在新北上班，手上有 350 萬"
+  ],
+  "reply": "關鍵在於你打算住多久、房貸佔收入的比例，以及頭期款投資的機會成本。給我實際數字就能比較。"
+ },
+ {
+  "prompt": "好，就照這個寫，下週二晚上要上線",
+  "level": "xhigh",
+  "history": [
+   "我們的訂單服務要從單機 Postgres 搬到分片架構",
+   "線上不能停機，每秒大概 3000 筆寫入"
+  ],
+  "reply": "我建議採雙寫加回填，最後再切讀取流量。要我把完整的切換步驟、資料比對方式和回滾方案寫出來嗎？"
+ },
+ {
+  "prompt": "好啊，語氣客氣一點",
+  "level": "low",
+  "history": [
+   "幫我看這份租屋契約有沒有怪怪的地方"
+  ],
+  "reply": "整體沒有大問題，只有第七條的修繕責任建議再跟房東確認。需要我幫你擬一段訊息給房東嗎？"
+ },
+ {
+  "prompt": "調了，還是一樣漲，而且 goroutine 數量也沒增加",
+  "level": "high",
+  "history": [
+   "我的 Go 服務記憶體一直漲，大概兩天就 OOM",
+   "pprof 的 heap 我貼了，看起來都很正常"
+  ],
+  "reply": "heap 看起來穩定，所以我先建議把 GOGC 調低，觀察一天看看。"
+ },
+ {
+  "prompt": "yes, and put the videos in a separate folder too",
+  "level": "medium",
+  "history": [
+   "Write a Python script that renames my photos by the date they were taken"
+  ],
+  "reply": "Done. The script reads the EXIF date and renames each file to YYYY-MM-DD_HHMMSS. Do you want me to add a dry-run option as well?"
+ },
+ {
+  "prompt": "所以那是哪一年的事啊",
+  "level": "low",
+  "history": [
+   "核電廠的反應爐到底是怎麼運作的",
+   "那車諾比為什麼會爆炸"
+  ],
+  "reply": "簡單說，就是反應爐設計缺陷加上違規操作，導致功率瞬間暴增，引發蒸汽爆炸。"
+ },
+ {
+  "prompt": "那搬到 ARM 上應該也可以直接用吧？幫我確認每個 memory order 都是對的",
+  "level": "xhigh",
+  "history": [
+   "我在寫一個無鎖的 MPMC queue，用 C++ 的 atomic",
+   "x86 上壓測跑了一整晚都沒問題"
+  ],
+  "reply": "x86 測試通過是好現象。目前 head 和 tail 的更新都使用 memory_order_relaxed，效能會比較好。"
+ },
+ {
+  "prompt": "先 A 好了，電話要擋掉不是 09 開頭十碼的",
+  "level": "medium",
+  "history": [
+   "我想幫社團做一個報名表單網頁",
+   "欄位有姓名、電話、葷素"
+  ],
+  "reply": "表單的 HTML 已經寫好了。接下來可以選：A. 加上欄位驗證；B. 把資料存到 Google 試算表；C. 美化樣式。"
+ },
+ {
+  "prompt": "我跟你說喔，我今天早上去全聯買東西，本來只想買牛奶，結果看到衛生紙特價就搬了兩串，又拿了雞蛋跟一包米，回家路上還下大雨整個人濕掉，超狼狽。然後我媽打來說她也買了衛生紙，現在家裡有五串，根本沒地方放。總之我只是想問，雞蛋買回來要不要先洗再放冰箱？",
+  "level": "low"
+ },
+ {
+  "prompt": "可是舊版的那群人也有掉欸，你再想一下",
+  "level": "high",
+  "history": [
+   "我們網站結帳頁的轉換率上個月從 3.2% 掉到 2.6%",
+   "上個月有改版，也有換廣告投放的受眾"
+  ],
+  "reply": "最可能的原因是改版後多了一個步驟，建議先改回舊版。"
+ },
+ {
+  "prompt": "go ahead. 2M active users, banking app, and we don't know if anyone already used it",
+  "level": "xhigh",
+  "history": [
+   "Our app uses JWTs for login and we need to rotate the signing key",
+   "The old key was in a public repo for about three weeks"
+  ],
+  "reply": "Understood. The simplest approach is to generate a new key and deploy it. Shall I go ahead and draft the plan?"
+ },
+ {
+  "prompt": "改成依負責人分組，每個人底下列待辦跟期限，沒講期限的標「未定」",
+  "level": "medium",
+  "history": [
+   "幫我把這段會議逐字稿整理成重點"
+  ],
+  "reply": "重點整理好了，共八點，並依討論順序排列。"
+ },
+ {
+  "prompt": "那藥局買的布洛芬可以讓他連續吃兩個禮拜嗎？還是要換別的，劑量怎麼抓",
+  "level": "high",
+  "history": [
+   "我阿公有輕微腎功能不好，最近膝蓋痛",
+   "他現在有在吃降血壓的 ARB 跟利尿劑"
+  ],
+  "reply": "膝蓋痛可以先熱敷、減少爬樓梯，也可以考慮使用止痛藥。"
+ },
+ {
+  "prompt": "加一個篩選，可以切換全部／未完成／已完成，重新整理後也要記得選哪個",
+  "level": "medium",
+  "history": [
+   "幫我寫一個 React 的待辦清單元件"
+  ],
+  "reply": "元件已完成，支援新增、刪除和勾選完成。需要我再加其他功能嗎？"
+ },
+ {
+  "prompt": "第三跟第四對調就好",
+  "level": "low",
+  "history": [
+   "我在準備資安課的報告，主題是勒索病毒",
+   "幫我列大綱"
+  ],
+  "reply": "大綱包含：歷史演進、攻擊流程、知名案例、防護措施、結論。需要調整嗎？"
+ },
+ {
+  "prompt": "沒用，今天又紅了兩次，而且都是跟另一個測試檔一起跑的時候才會",
+  "level": "high",
+  "history": [
+   "我們的 CI 有一個測試大概每二十次會失敗一次",
+   "本機怎麼跑都會過"
+  ],
+  "reply": "這看起來是時間相關的問題，我把等待時間從 1 秒改成 3 秒了，應該就會穩定。"
+ },
+ {
+  "prompt": "2, but is it one word or two in \"last stop\"?",
+  "level": "low",
+  "history": [
+   "What's a good name for a coffee shop near a train station?"
+  ],
+  "reply": "Here are three options: 1. Platform Brew, 2. The Last Stop, 3. Steam & Bean. Which one do you like?"
+ },
+ {
+  "prompt": "債務好像比房子多，可是二哥上個月已經先把爸的存款領出來付喪葬費了，這樣我們還能拋棄嗎？期限跟順序怎麼排才不會害到小孩",
+  "level": "xhigh",
+  "history": [
+   "我爸過世了，留下一間房子跟一些債務",
+   "我們兄弟姊妹三個，有一個在美國"
+  ],
+  "reply": "請節哀。繼承方式大致分為一般繼承、限定責任和拋棄繼承，需要依債務狀況決定。"
+ },
+ {
+  "prompt": "要，不要太趕，下午小孩要睡午覺",
+  "level": "medium",
+  "history": [
+   "我想從台北去花蓮玩三天兩夜",
+   "兩個大人一個五歲小孩，不開車"
+  ],
+  "reply": "建議搭火車前往，住在花蓮市區比較方便。要我排每天的行程嗎？"
+ },
+ {
+  "prompt": "ran it, no change. the plan now picks a nested loop but only for some customer ids",
+  "level": "high",
+  "history": [
+   "We have a Postgres query that got slow after the version upgrade",
+   "It went from 40ms to 9s, same data"
+  ],
+  "reply": "This is usually caused by stale statistics. Run ANALYZE on the tables and it should recover."
+ },
+ {
+  "prompt": "那如果拿到鎖之後程式卡住超過 30 秒呢？幫我改到絕對不會重複退款",
+  "level": "xhigh",
+  "history": [
+   "我自己寫了一個分散式鎖，用 Redis 的 SET NX 加過期時間",
+   "用來保證同一筆退款不會被執行兩次"
+  ],
+  "reply": "寫法沒有問題，過期時間設 30 秒也算合理。"
+ }
+]

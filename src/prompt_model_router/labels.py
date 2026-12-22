@@ -1,4 +1,4 @@
-"""僅在傳給 Orca 的正式回答標記 Codex 回合設定，保留原始對話檔案。"""
+"""在回覆開頭標出這一題實際用的推理等級與模型，只改顯示，不改對話紀錄。"""
 
 import json
 from pathlib import Path
@@ -68,9 +68,29 @@ EVENTS = (
     b'"item/agentMessage/delta"',
     b'"turn/completed"',
 )
+_LEVELS = r"(?:None|Minimal|Low|Medium|High|Extra High|Max|Ultra|Persistent|未確認|unconfirmed)"
 EXISTING = re.compile(
-    r"^\*\*推理等級｜(?:None|Minimal|Low|Medium|High|Extra High|Max|Ultra|Persistent|未確認)\*\*\n\n"
+    r"^\*\*(?:推理等級｜|Reasoning effort: )" + _LEVELS + r"\*\*"
+    r"(?:(?:　模型｜|  Model: )[^\n]{1,80})?\n\n"
 )
+
+
+def header(effort, model=None, language="zh-TW"):
+    """model 是 (代號, 是否自動換過)。沒有開啟換模型時為 None。"""
+    english = language == "en"
+    line = (
+        f"**Reasoning effort: {effort or 'unconfirmed'}**"
+        if english
+        else f"**推理等級｜{effort or '未確認'}**"
+    )
+    if model:
+        name, changed = model
+        line += (
+            f"  Model: {name}" + (" (auto)" if changed else "")
+            if english
+            else f"　模型｜{name}" + ("（自動）" if changed else "")
+        )
+    return line + "\n\n"
 
 
 class ReplyLabel:
@@ -78,6 +98,7 @@ class ReplyLabel:
         self.home = home or Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
         self.key = self.effort = None
         self.pending = set()
+        self.language, self.model, self.heard = "zh-TW", None, None
 
     def label(self, thread, turn, text):
         if not self.effort:
@@ -85,7 +106,7 @@ class ReplyLabel:
                 self.effort = NAMES.get(recorded_effort(self.home, thread, turn))
             except Exception:
                 self.effort = None
-        return f"**推理等級｜{self.effort or '未確認'}**\n\n" + EXISTING.sub(
+        return header(self.effort, self.model, self.language) + EXISTING.sub(
             "", text, count=1
         )
 
@@ -133,6 +154,8 @@ class ReplyLabel:
                     continue
                 self.pending.discard(item.get("id"))
                 if item.get("text"):
+                    if self.heard and method == "item/completed":
+                        self.heard(thread, item["text"])
                     item["text"] = self.label(thread, turn, item["text"])
                     changed = True
             if not changed:

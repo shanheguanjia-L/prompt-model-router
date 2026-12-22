@@ -4,12 +4,35 @@ An offline, zero-dependency Python tool that routes prompts to four capability t
 
 [Traditional Chinese guide](README.zh-TW.md) · [Orca](docs/integration/orca.md) · [Design](docs/en/design.md) · [Integration](docs/integration/README.md) · [Changelog](CHANGELOG.md)
 
+## Three editions: Claude, Codex, Gemini
+
+The router judges how hard each question is and sets the reasoning effort for that question. With one switch it also changes the model. The judging is done by the tool's own model through your existing sign-in, and each answer starts with the effort actually used.
+
+| Edition | How | Interface |
+|---|---|---|
+| Claude | `claude plugin install prompt-model-router --marketplace shanheguanjia-L/prompt-model-router`, then use `claude` as usual | Official Claude Code |
+| Codex | Type `pmr codex` instead of `codex`, same arguments | Official Codex |
+| Gemini (Google account) | `pmr gemini` | A plain chat window over the official ACP interface |
+| Gemini (API key) | Set `GEMINI_API_KEY`, run `pmr gemini` | Official Antigravity CLI or Gemini CLI |
+
+Model switching is off by default. Turn it on in the plugin settings for Claude, or with `pmr switch on` for Codex and Gemini. See [the three editions](docs/three.md) for details and limits.
+
+## Not technical? Let your AI install it
+
+Paste this to an AI that can operate your computer, such as Claude Code, Codex or Antigravity:
+
+> Read https://github.com/shanheguanjia-L/prompt-model-router/blob/main/docs/ai-install.md and set it up for me, then tell me the result in plain words.
+
 ## `pmr effort` · [Orca · macOS · Windows · Linux](docs/integration/orca.md)
 
 ```sh
 pmr effort "Debug an intermittent deadlock" --supported low,medium,high --json
 # target = xhigh, selected = high, limited = true
 ```
+
+## Automatic routing (optional)
+
+In Orca chats the router can read conversation context, ask a classifier of your choice and switch models. Bring a Claude Code sign-in, an API key, any OpenAI compatible server or your own program. Other tools can call `pmr route`. Both the classifier and model switching are off by default. See [automatic routing](docs/auto.md).
 
 ## Requirements
 
