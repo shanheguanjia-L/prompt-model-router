@@ -8,6 +8,10 @@
 
 `pmr effort` 可以在本機判斷一題需要的推理等級，再按可選上限調整。例如「除錯偶發死鎖」建議 Extra High，若模型只到 High，會同時列出兩個值。[Orca 選用整合](docs/integration/orca.md) 可在 macOS、Windows 和 Linux 原生聊天自動選檔並顯示已確認的代理設定。
 
+## 自動分流（選用）
+
+在 Orca 聊天中可以看前文判斷難度、用你指定的分級器、自動換模型。分級器可接 Claude Code 登入、API 金鑰、任何 OpenAI 相容服務或你自己的程式，其他工具可呼叫 `pmr route`。分級器和換模型預設都關閉。詳見[自動分流](docs/auto.zh-TW.md)。
+
 ## 執行需求
 
 Python 3.10 以上。核心路由、打包、單元測試與評測只使用標準函式庫，不需要 API 金鑰、模型下載或網路服務。選用的 Orca 整合另需 Node.js，隔離驗收會下載測試環境。

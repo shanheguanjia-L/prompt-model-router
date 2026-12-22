@@ -11,6 +11,10 @@ pmr effort "Debug an intermittent deadlock" --supported low,medium,high --json
 # target = xhigh, selected = high, limited = true
 ```
 
+## Automatic routing (optional)
+
+In Orca chats the router can read conversation context, ask a classifier of your choice and switch models. Bring a Claude Code sign-in, an API key, any OpenAI compatible server or your own program. Other tools can call `pmr route`. Both the classifier and model switching are off by default. See [automatic routing](docs/auto.md).
+
 ## Requirements
 
 Python 3.10 or newer. Core routing, packaging, unit tests, and evaluation use only the standard library. No API keys, model downloads, or network services are required.

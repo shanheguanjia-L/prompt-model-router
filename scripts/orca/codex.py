@@ -3,7 +3,10 @@
 import json
 import os
 from pathlib import Path
-from prompt_model_router.effort import LEVELS, choose_effort
+from prompt_model_router import config
+from prompt_model_router.effort import LEVELS
+from prompt_model_router.session import Session, nearest
+from prompt_model_router.switching import Switch
 from .chat import content_text
 from .labels import ReplyLabel
 from .scope import paused, LIMIT
@@ -29,14 +32,53 @@ def supported(model):
         return set()
 
 
+def models():
+    """Codex 目前列出的模型，供自動換模型挑版本。"""
+    cache = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    rows = json.loads((cache / "models_cache.json").read_bytes())["models"]
+    return [m["slug"] for m in rows if m.get("visibility") == "list"]
+
+
 class Router:
-    def __init__(self, cwd):
+    def __init__(self, cwd, settings=None):
         self.cwd = cwd
+        self.settings = settings or config.load()
         self.label = ReplyLabel()
-        self.orca = self.eligible = False
-        self.previous = {}
+        self.label.language = self.settings.get("language")
+        self.label.heard = self.heard
+        self.orca = self.eligible = self.resumed = False
+        self.talks, self.switches = {}, {}
         self.model = None
         self.display_thread = None
+
+    def heard(self, thread, text):
+        if thread in self.talks:
+            self.talks[thread].heard(text)
+
+    def switch_model(self, thread, verdict, model):
+        """Orca 每題都送選單上的模型，所以逐題改成這段對話正在用的。"""
+        if thread not in self.switches:
+            table = self.settings["models"].get("codex")
+            self.switches[thread] = Switch(
+                table if self.settings.get("switching") else None, self.resumed
+            )
+        switch = self.switches[thread]
+        if switch.base and model not in (switch.base, switch.now):
+            switch.stop()
+        if verdict.manual:
+            switch.stop()
+        if switch.stopped:
+            return model
+        try:
+            want = switch.pick(verdict.level, verdict.reason, model, models())
+        except (OSError, ValueError, KeyError):
+            want = model
+        if want != model and not supported(want):
+            switch.stop()
+            return model
+        if switch.base and not switch.stopped:
+            self.label.model = want, want != switch.base
+        return want
 
     def process(self, line):
         # 非目標訊息逐位元組轉交。
@@ -61,6 +103,7 @@ class Router:
         if not self.orca:
             return line
         if method in {"thread/start", "thread/resume", "thread/fork"}:
+            self.resumed = method != "thread/start"
             self.display_thread = None
             self.eligible = False
             folder = p.get("cwd")
@@ -82,6 +125,7 @@ class Router:
         if p.get("outputSchema") is not None:
             return line
         self.display_thread = p["threadId"]
+        self.label.model = None
         if paused():
             return line
         mode = p.get("collaborationMode") or {}
@@ -101,16 +145,27 @@ class Router:
             return line
         text = content_text(p["input"])
         thread = p["threadId"]
-        choice = choose_effort(
-            text, previous=self.previous.get(thread), supported=allowed
-        )
-        if choice.selected is None:
-            initial = settings.get("reasoning_effort") or p.get("effort")
-            if choice.source == "manual" and initial in LEVELS:
-                self.previous[thread] = initial
+        talk = self.talks.get(thread)
+        if talk is None:
+            talk = self.talks[thread] = Session(self.settings, self.resumed)
+        verdict = talk.assess(text)
+        if not verdict.level:
             return line
-        p["effort"] = settings["reasoning_effort"] = choice.selected
-        self.previous[thread] = choice.selected
+        want = self.switch_model(thread, verdict, model)
+        if verdict.manual:
+            initial = settings.get("reasoning_effort") or p.get("effort")
+            if initial in LEVELS:
+                talk.anchor = initial
+            return line
+        if want != model:
+            settings["model"] = want
+            if p.get("model"):
+                p["model"] = want
+            allowed = supported(want)
+        chosen = nearest(verdict.level, allowed)
+        if chosen is None:
+            return line
+        p["effort"] = settings["reasoning_effort"] = chosen
         return (
             json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
         )

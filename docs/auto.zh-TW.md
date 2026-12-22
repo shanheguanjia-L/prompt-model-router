@@ -1,0 +1,86 @@
+# 自動分流：看前文、可替換分級器、自動換模型
+
+[English](auto.md) · [Orca 安裝](integration/orca.md)
+
+以下全部是選用功能。沒有設定檔時，內容不會離開你的電腦，也不會換你的模型。
+
+## 快速開始
+
+```sh
+pmr config --init                 # 建立 ~/.config/prompt-model-router/auto.json
+python3 scripts/orca/setup.py install --agent all --workspace /path/to/project
+```
+
+`--agent all` 會安裝找得到的代理，找不到的逐一回報。`PMR_CONFIG` 可指定設定檔位置。工作區裡的檔案不會被當成設定讀取，複製來的倉庫無法把你的提示詞導到別處。改完設定要開新聊天。
+
+## 1. 選分級器
+
+在設定檔寫 `classifier`，模型名稱由你決定。
+
+| `type` | 用什麼 | 必填 | 選填 |
+|---|---|---|---|
+| `rules`（預設） | 離線關鍵字規則 | 無 | |
+| `claude-cli` | 已登入的 Claude Code | `model` | `executable`、`timeout` |
+| `anthropic` | Anthropic API 金鑰 | `model` | `api_key_env`、`effort`、`url`、`timeout` |
+| `openai` | 任何 OpenAI 相容服務，含本機模型 | `model` | `url`、`api_key_env`、`timeout` |
+| `command` | 你自己的程式 | `command`（參數清單） | `timeout` |
+
+```json
+{"classifier": {"type": "claude-cli", "model": "sonnet"}}
+{"classifier": {"type": "anthropic", "model": "claude-sonnet-5-6"}}
+{"classifier": {"type": "openai", "model": "你的本機模型", "url": "http://localhost:11434/v1/chat/completions"}}
+{"classifier": {"type": "command", "command": ["python3", "/path/to/my_classifier.py"]}}
+```
+
+改完設定先跑 `pmr config --test`。它實際呼叫一次分級器，接不上會直接報錯；聊天中則是默默退回規則。
+
+`command` 程式從標準輸入讀 `{"system": ..., "input": ...}`，印出 1 到 4 的一個數字。任何錯誤、逾時（預設 8 秒）、拒答或其他輸出都退回離線規則。不接受 effort 欄位的 Anthropic 模型請設 `"effort": null`。
+
+**隱私與費用。** `rules` 以外的方式，會把本題（最多 6,000 字）、最近三則提示詞和上一次回覆結尾送到該服務。聊天本身用別家模型時也一樣。用的是你自己的額度或帳單，每則訊息會多等一次呼叫的時間。本工具不寫入磁碟。
+
+**條款。** `claude-cli` 用你自己的登入執行未修改的 Claude Code。Anthropic 的[法律頁面](https://code.claude.com/docs/en/legal-and-compliance)要求開發者使用 API 金鑰，沒有明講本機工具能不能這樣呼叫。請自行閱讀，有疑慮就用 `anthropic`。不要透過本工具分享你的登入。
+
+## 2. 自動換模型
+
+```json
+{"switching": true}
+```
+
+新聊天第一則可以換成較輕或較強的模型，之後只往上換。接續的舊聊天不換。你自己改模型，或送 `[manual]` 開頭的訊息，該聊天就停止自動換。`[high]` 這類前綴只指定檔位，不換模型。
+
+`ladder` 由弱到強列出模型系列，`levels` 指定各難度用哪個。同系列取清單中版本最新的，出新版不用改設定。也可寫完整代號。不在清單上的模型不會被動到。預設值見[這裡](../src/prompt_model_router/data/auto.json)。
+
+```json
+{"switching": true, "models": {"claude": {"levels": {"low": "haiku", "medium": "sonnet", "high": "opus", "xhigh": "fable"}}}}
+```
+
+## 3. 接上你自己的工具
+
+`pmr route` 從標準輸入收一個 JSON。把回傳的 `state` 帶進下一次。state 含最近三則提示詞，要不要保存由你決定。
+
+```sh
+echo '{"prompt": "排查偶發死結", "agent": "claude", "current_model": "claude-opus-5-6",
+       "available_models": ["claude-sonnet-5-6", "claude-opus-5-6"]}' | pmr route
+```
+
+回傳 `level`、`effort`、`model`、`reason`、`manual`、`state`。選填欄位有 `supported`（宿主接受的檔位）和 `reply`（上一次回覆結尾）。`agent` 對應 `models` 下的表，可以加你自己的名稱。Python 直接呼叫 `prompt_model_router.route.route(request, settings)`。
+
+## 4. 考你的分級器
+
+```sh
+pmr exam examples/exam-80.json
+pmr exam my-cases.json            # [{"prompt": "...", "level": "low", "history": [], "reply": ""}]
+```
+
+信任某個模型之前，先用你自己的題目考它。2026-12-22 用 `claude-cli` 與 Claude Sonnet 5.6 各跑一次：
+
+| 題目 | 離線規則 | Sonnet 分級 |
+|---|---|---|
+| `exam-80.json`，完全一致／差一級內 | 80 題中 31／51 | 80 題中 74／80 |
+| 黃金集抽 60 題英文 | 60 題中 60／60 | 60 題中 55／60 |
+
+80 題的題目和答案由模型撰寫，不是收集自使用者。黃金集是為離線規則寫的，對規則有利。兩組數字都不代表回答品質或省了多少錢。
+
+## 標籤與限制
+
+回覆開頭顯示推理等級，開啟換模型時一併顯示模型。`"language": "en"` 改用英文標籤，`pmr config --init` 會依系統語系挑選。接真模型的測試只在 Linux 做過。Antigravity 的 Gemini 要選有檔位的模型。Orca 或代理更新可能讓接法失效。

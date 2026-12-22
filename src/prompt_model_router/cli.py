@@ -45,6 +45,13 @@ def main(argv=None) -> int:
     effort.add_argument("--supported", default=",".join(LEVELS), help="逗號分隔，空字串代表不支援")
     effort.add_argument("--json", action="store_true")
     commands.add_parser("hook")
+    commands.add_parser("route", help="從標準輸入讀 JSON，回傳難度、檔位與模型")
+    configure = commands.add_parser("config", help="顯示目前設定")
+    configure.add_argument("--init", action="store_true", help="建立設定檔，不覆蓋既有檔案")
+    configure.add_argument("--test", action="store_true", help="實際呼叫一次分級器，確認接得上")
+    examine = commands.add_parser("exam", help="用標好的題目考目前設定的分級器")
+    examine.add_argument("cases")
+    examine.add_argument("--workers", type=int, default=4)
     models = commands.add_parser("models")
     model_commands = models.add_subparsers(dest="model_command", required=True)
     listing = model_commands.add_parser("list")
@@ -62,6 +69,39 @@ def main(argv=None) -> int:
     evaluation.add_argument("--fail-under")
     args = parser.parse_args(arguments)
     try:
+        if args.command in ("route", "config", "exam"):
+            from . import config
+            if args.command == "config":
+                if args.init:
+                    file = config.path()
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    with open(file, "x", encoding="utf-8") as stream:
+                        value = config.defaults()
+                        import locale
+                        import os
+                        tag = os.environ.get("LC_ALL") or os.environ.get("LANG") or locale.getlocale()[0] or ""
+                        if not tag.lower().startswith(("zh", "chinese")):
+                            value["language"] = "en"
+                        json.dump(value, stream, ensure_ascii=False, indent=2)
+                value = config.load()
+                if args.test:
+                    from .classifier import classify
+                    used = value["classifier"]
+                    answer = classify("What is 2 + 2?", used) if used.get("type") != "rules" else None
+                    ok = used.get("type") == "rules" or answer is not None
+                    _dump(dict(classifier=used.get("type"), answer=answer, ok=ok))
+                    return 0 if ok else 1
+                _dump(dict(path=str(config.path()), settings=value))
+                return 0
+            from .route import exam, read_cases, route
+            if args.command == "route":
+                request = json.loads(sys.stdin.read(2_000_000))
+                if not isinstance(request, dict):
+                    raise ValueError("需要 JSON 物件")
+                _dump(route(request, config.load()))
+            else:
+                _dump(exam(read_cases(args.cases), config.load(), args.workers))
+            return 0
         if args.command == "effort":
             from dataclasses import asdict
             if args.prompt and args.stdin:

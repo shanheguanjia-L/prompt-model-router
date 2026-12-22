@@ -2,6 +2,13 @@
 
 本檔採用 Keep a Changelog 的版本分區方式。
 
+## 未發布
+
+- 同一對話看前文：承接、上一題失敗往上升級。
+- 分級器可替換：離線規則（預設）、Claude Code、Anthropic API、OpenAI 相容服務、自訂程式。
+- 新聊天依難度自動換模型（預設關閉），同系列自動取最新版。
+- 新增 `pmr route`、`pmr config`、`pmr exam`、安裝器 `--agent all`、英文回覆標籤。
+
 ## [2.1.0] - 2026-12-20
 
 - 發布離線推理選檔、命令列、Python SDK 與 [Orca 原生聊天整合](docs/integration/orca.md)。整合仍屬實驗功能，支援 Codex、Claude Code 與透過 Antigravity 使用的 Gemini。
