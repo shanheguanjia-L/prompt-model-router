@@ -29,19 +29,44 @@ _RESPONSE_ID = re.compile(rb'"id"\s*:\s*"(resp_[A-Za-z0-9_-]+)"')
 _DROP = {"host", "content-length", "connection", "accept-encoding", "origin", "referer", "transfer-encoding"}
 
 
+# 轉給別家服務時只帶這些標頭，工具自己的金鑰與 cookie 一律不帶。
+_SAFE = {"content-type", "accept", "user-agent", "anthropic-version", "anthropic-beta", "openai-beta"}
+
+
+def _url(value) -> str:
+    value = str(value).rstrip("/")
+    if not value.startswith(("https://", "http://")):
+        raise ValueError("upstream 需為 http 或 https")
+    return value
+
+
+def _target(spec, opt: dict) -> dict:
+    """一個級別的目的地。字串代表預設服務上的模型；物件可另指定 upstream 與 api_key_env。"""
+    spec = dict(model=spec) if isinstance(spec, str) else spec
+    if not isinstance(spec, dict) or not isinstance(spec.get("model"), str) or not spec["model"]:
+        raise ValueError("serve.levels 的每一級需為模型名稱，或含 model 的物件")
+    unknown = set(spec) - {"model", "upstream", "api_key_env"}
+    if unknown:
+        raise ValueError("serve.levels 有不認得的欄位：" + "、".join(sorted(unknown)))
+    own = "upstream" in spec and _url(spec["upstream"]) != opt["upstream"]
+    env = spec.get("api_key_env", None if own else opt["api_key_env"])
+    if env and env not in os.environ:
+        raise ValueError(f"環境變數 {env} 沒有設定")
+    return dict(model=spec["model"], upstream=_url(spec.get("upstream", opt["upstream"])), api_key_env=env, own=own)
+
+
 def options(settings: dict) -> dict:
     value = {**DEFAULTS, **settings.get("serve", {})}
+    value["upstream"] = _url(value["upstream"])
     named = [value["levels"].get(level) for level in LEVELS]
-    first = next((name for name in named if name), None)
+    first = next((spec for spec in named if spec), None)
     if not first:
         raise ValueError('請在設定檔填 serve.levels，例如 {"low": "小模型", "high": "大模型"}')
     levels = {}
-    for level, name in zip(LEVELS, named):
-        first = levels[level] = name or first
+    for level, spec in zip(LEVELS, named):
+        first = spec or first
+        levels[level] = _target(first, value)
     value["levels"] = levels
-    value["upstream"] = value["upstream"].rstrip("/")
-    if not value["upstream"].startswith(("https://", "http://")):
-        raise ValueError("serve.upstream 需為 http 或 https")
     return value
 
 
@@ -83,7 +108,11 @@ class Router:
     def __init__(self, settings: dict, size: int = 500):
         self.settings = settings
         self.options = options(settings)
-        self.ladder = list(dict.fromkeys(self.options["levels"].values()))
+        # 強弱順序：由 Low 到 Extra High 出現的不同目的地。
+        self.ladder = []
+        for target in self.options["levels"].values():
+            if target not in self.ladder:
+                self.ladder.append(target)
         self.seen = OrderedDict()
         self.responses = OrderedDict()
         self.size = size
@@ -97,12 +126,12 @@ class Router:
                 table.popitem(last=False)
 
     def decide(self, body: dict):
-        """回傳 (索引鍵, level, model)。"""
+        """回傳 (索引鍵, level, target, 這段對話是否換過服務)。"""
         asks, reply = conversation(body)
         linked = self.responses.get(body.get("previous_response_id"))
         if not asks:
             prior = self.seen.get(linked)
-            return (linked, *prior[1:]) if prior else (None, "medium", self.options["levels"]["medium"])
+            return (linked, *prior[1:]) if prior else (None, "medium", self.options["levels"]["medium"], False)
         # 只帶新訊息的接續請求，前文靠上一個回應編號找回。
         key = _key([linked, *asks]) if linked else _key(asks)
         if key in self.seen:
@@ -113,15 +142,45 @@ class Router:
             talk.restore(prior[0])
         talk.heard(reply)
         level = talk.assess(asks[-1]).level or (prior[1] if prior else "medium")
-        model = self.options["levels"][level]
-        if prior and self.ladder.index(prior[2]) > self.ladder.index(model):
-            model = prior[2]
-        self._put(self.seen, key, (talk.state(), level, model))
-        return key, level, model
+        target = self.options["levels"][level]
+        moved = False
+        if prior:
+            before, moved = prior[2], prior[3]
+            if self.ladder.index(before) > self.ladder.index(target):
+                target = before
+            # 回應編號只有發出它的服務認得，接續請求不能換服務。
+            if body.get("previous_response_id") and target["upstream"] != before["upstream"]:
+                target = before
+            moved = moved or target["upstream"] != before["upstream"]
+        self._put(self.seen, key, (talk.state(), level, target, moved))
+        return key, level, target, moved
 
     def remember(self, response_id: str, key):
         if key:
             self._put(self.responses, response_id, key)
+
+
+def without_old_thinking(body: dict) -> dict:
+    """換過服務的對話，拿掉前幾題的思考區塊：那是別家簽發的，新服務不收。本題的保留。"""
+    field = "messages" if "messages" in body else "input"
+    items = body.get(field)
+    if not isinstance(items, list):
+        return body
+    last = max((n for n, item in enumerate(items)
+                if isinstance(item, dict) and item.get("role") == "user" and _text(item.get("content"))), default=0)
+    kept = []
+    for n, item in enumerate(items):
+        if n < last and isinstance(item, dict):
+            if item.get("type") == "reasoning":
+                continue
+            if isinstance(item.get("content"), list):
+                content = [b for b in item["content"]
+                           if not (isinstance(b, dict) and b.get("type") in ("thinking", "redacted_thinking"))]
+                if not content:
+                    continue
+                item = {**item, "content": content}
+        kept.append(item)
+    return {**body, field: kept}
 
 
 def with_effort(kind: str, body: dict, level) -> dict:
@@ -172,15 +231,18 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         return self.headers.get("host") in (f"127.0.0.1:{port}", f"localhost:{port}")
 
-    def _open(self, path, data=None):
+    def _open(self, path, data=None, target=None):
         opt = self.router.options
-        upstream = opt["upstream"]
+        target = target or dict(upstream=opt["upstream"], api_key_env=opt["api_key_env"], own=False)
+        upstream = target["upstream"]
         if upstream.endswith("/v1") and path.startswith("/v1/"):
             path = path[3:]
         headers = {k: v for k, v in self.headers.items() if k.lower() not in _DROP}
-        if opt["api_key_env"]:
+        if target["own"]:
+            headers = {k: v for k, v in headers.items() if k.lower() in _SAFE}
+        if target["api_key_env"]:
             headers = {k: v for k, v in headers.items() if k.lower() not in ("authorization", "x-api-key")}
-            key = os.environ[opt["api_key_env"]]
+            key = os.environ[target["api_key_env"]]
             if path.split("?")[0].startswith("/messages"):
                 headers["x-api-key"] = key
             else:
@@ -236,15 +298,18 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict) or body.get("model") != opt["model"]:
                 return self._relay(self._open(self.path, data))
             if not kind:
-                body["model"] = opt["levels"]["medium"]
-                return self._relay(self._open(self.path, json.dumps(body).encode()))
-            key, level, model = self.router.decide(body)
-            body["model"] = model
+                target = opt["levels"]["medium"]
+                body["model"] = target["model"]
+                return self._relay(self._open(self.path, json.dumps(body).encode(), target))
+            key, level, target, moved = self.router.decide(body)
+            if moved:
+                body = without_old_thinking(body)
+            model = body["model"] = target["model"]
             for effort in efforts(level) if opt["effort"] else [None]:
-                if (model, effort) in self.refused:
+                if (target["upstream"], model, effort) in self.refused:
                     continue
                 sent = with_effort(kind, body, effort) if opt["effort"] else body
-                reply = self._open(self.path, json.dumps(sent).encode())
+                reply = self._open(self.path, json.dumps(sent).encode(), target)
                 if reply.code != 400 or effort is None:
                     break
                 with reply:
@@ -255,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_header("content-type", "application/json")
                     self.end_headers()
                     return self.wfile.write(detail)
-                self.refused.add((model, effort))
+                self.refused.add((target["upstream"], model, effort))
             print(f"pmr serve: {level} -> {model}" + (f" ({effort})" if effort else ""), file=sys.stderr, flush=True)
             self._relay(reply, key if kind == "responses" else None)
         except (BrokenPipeError, ConnectionResetError):
@@ -273,8 +338,10 @@ def server(settings: dict, port=None) -> ThreadingHTTPServer:
 def run(settings: dict, port=None) -> int:
     with server(settings, port) as running:
         opt = running.RequestHandlerClass.router.options
-        print(f"pmr serve: http://127.0.0.1:{running.server_address[1]}/v1  模型名稱 {opt['model']}  上游 {opt['upstream']}",
+        print(f"pmr serve: http://127.0.0.1:{running.server_address[1]}/v1  模型名稱 {opt['model']}",
               file=sys.stderr, flush=True)
+        for level, target in opt["levels"].items():
+            print(f"  {level}: {target['model']} @ {target['upstream']}", file=sys.stderr, flush=True)
         try:
             running.serve_forever()
         except KeyboardInterrupt:

@@ -100,6 +100,46 @@ class ServeTests(unittest.TestCase):
             self.post("/v1/messages", dict(model="auto", messages=[first, dict(role="assistant", content="x"), tool]))
         self.assertEqual(self.last()["output_config"], {"effort": "high"})
 
+    def test_each_level_can_use_its_own_service_and_client_key_stays_home(self):
+        levels = dict(low="small", high=dict(model="big", upstream="http://other.test/v1", api_key_env="OTHER_KEY"),
+                      xhigh=dict(model="local", upstream="http://127.0.0.1:1/v1"))
+        with mock.patch.dict("os.environ", {"OTHER_KEY": "theirs"}):
+            router = serve.Router(dict(serve=dict(levels=levels, upstream="http://upstream.test/v1")))
+            self.handler = type("Bound", (serve.Handler,), dict(router=router, refused=set()))
+            secret = {"cookie": "c=1", "x-goog-api-key": "client"}
+            history = [dict(role="user", content="low a"),
+                       dict(role="assistant", content=[dict(type="thinking", thinking="t", signature="s"),
+                                                       dict(type="text", text="ok")])]
+            self.post("/v1/messages", dict(model="auto", messages=history[:1]), secret)
+            url, _, sent = self.seen[-1]
+            self.assertEqual((url, sent["Authorization"]), ("http://upstream.test/v1/messages", "Bearer client"))
+            self.post("/v1/messages", dict(model="auto", messages=[*history, dict(role="user", content="high b")]), secret)
+            url, body, sent = self.seen[-1]
+            self.assertEqual((url, body["model"]), ("http://other.test/v1/messages", "big"))
+            self.assertNotIn("client", json.dumps(sent))
+            self.assertNotIn("Cookie", sent)
+            self.assertEqual(sent["X-api-key"], "theirs")
+            self.assertEqual([b["type"] for b in body["messages"][1]["content"]], ["text"])
+            self.post("/v1/messages", dict(model="auto", messages=[dict(role="user", content="xhigh c")]), secret)
+            url, _, sent = self.seen[-1]
+            self.assertEqual(url, "http://127.0.0.1:1/v1/messages")
+            self.assertNotIn("client", json.dumps(sent))
+            self.assertNotIn("X-api-key", sent)
+
+    def test_continuation_id_stays_on_its_service(self):
+        levels = dict(low="small", high=dict(model="big", upstream="http://other.test/v1"))
+        router = serve.Router(dict(serve=dict(levels=levels, upstream="http://upstream.test/v1")))
+        key, _, _, _ = router.decide(dict(input="low start"))
+        router.remember("resp_1", key)
+        _, _, target, _ = router.decide(dict(input="high next", previous_response_id="resp_1"))
+        self.assertEqual(target["model"], "small")
+
+    def test_bad_level_settings_are_refused(self):
+        for levels in (dict(low=dict(model="a", url="x")), dict(low=dict(model="a", api_key_env="PMR_NOT_SET")),
+                       dict(low=dict(upstream="http://a"))):
+            with self.assertRaises(ValueError):
+                serve.options(dict(serve=dict(levels=levels)))
+
     def test_attributed_reminders_and_wrapped_queries(self):
         memory = '<system-reminder data-role="memory"><memory>xhigh</memory></system-reminder>'
         body = dict(model="auto", reasoning=dict(effort="xhigh"), reasoning_effort="xhigh", messages=[
@@ -135,8 +175,8 @@ class ServeTests(unittest.TestCase):
     def test_levels_are_required_and_filled(self):
         with self.assertRaises(ValueError):
             serve.options({})
-        self.assertEqual(serve.options(dict(serve=dict(levels=dict(medium="b", xhigh="c"))))["levels"],
-                         dict(low="b", medium="b", high="b", xhigh="c"))
+        levels = serve.options(dict(serve=dict(levels=dict(medium="b", xhigh="c"))))["levels"]
+        self.assertEqual([levels[n]["model"] for n in levels], ["b", "b", "b", "c"])
 
 
 if __name__ == "__main__":

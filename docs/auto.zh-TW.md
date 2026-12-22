@@ -34,12 +34,43 @@ Codex 與 Antigravity 目前只在 Orca 聊天中自動分流。在它們自己�
 
 | 欄位 | 預設 | 作用 |
 |---|---|---|
-| `levels` | 必填 | 各難度用哪個模型，由 Low 到 Extra High 代表由弱到強 |
+| `levels` | 必填 | 各難度用哪個模型（名稱或物件），由 Low 到 Extra High 代表由弱到強 |
 | `upstream` | OpenAI | 真正的模型服務 |
 | `api_key_env` | 不設 | 不設就原樣轉送工具帶的金鑰。設了就改用這個環境變數，此時本機任何程式都能透過這個埠用你的金鑰 |
 | `model` | `auto` | 虛擬名稱。填別的模型名稱時原樣轉送 |
 | `effort` | `true` | 是否設定推理等級。上游拒收時依序退讓並記住 |
 | `port` | 8790 | |
+
+### 每個級別各自的服務與金鑰
+
+級別可以寫成物件，指到不同服務。沒寫 `upstream` 的沿用上面那個。
+
+```json
+{"serve": {"upstream": "https://api.openai.com/v1",
+           "levels": {
+             "low":    {"model": "本機小模型", "upstream": "http://127.0.0.1:11434/v1"},
+             "medium": "你的預設服務上的模型",
+             "high":   {"model": "另一家的模型", "upstream": "https://example.com/v1", "api_key_env": "OTHER_API_KEY"},
+             "xhigh":  {"model": "另一家的模型", "upstream": "https://example.com/v1", "api_key_env": "OTHER_API_KEY"}}}}
+```
+
+- 工具帶來的金鑰、cookie **只送給預設的 `upstream`**。指到別家的級別要自己寫 `api_key_env`，沒寫就不帶金鑰。
+- 所有服務都要收得下工具送的格式。格式不同時用下一節的做法。
+- 對話換到另一家時，前幾題的思考區塊會拿掉（別家簽發的內容新服務不收）。用回應編號接續的對話不跨服務。
+
+### 各家自己的格式：前面接 LiteLLM
+
+本工具不做格式轉換。要用只有自家格式的服務，讓 [LiteLLM](https://docs.litellm.ai/) 當上游：`pmr serve` 決定用哪個模型，LiteLLM 負責翻譯。`upstream` 填 LiteLLM 的 `/v1`，`levels` 填 LiteLLM 設定裡的 `model_name`。
+
+2026-12-22 用 LiteLLM 1.114.2 接模擬的 Gemini 與 Ollama 原生接口實測，Codex CLI 與 Claude Code 都能走通。看到的限制：
+
+- Gemini 不收 `xhigh`，會退到 `high`。
+- Ollama 只收到「要不要思考」，Low 和 High 沒有差別。
+- 直接送 Claude 格式、只帶 `output_config.effort` 時，Gemini 沒收到思考等級；Claude Code 實際送的請求有收到。
+
+LiteLLM 發布過惡意版本（PyPI 的 1.82.7、1.82.8、1.107.0），2026-12 另有重大漏洞公告。安裝前先看它的[安全公告](https://github.com/BerriAI/litellm/security/advisories)，固定版本，只聽本機。
+
+### 其他
 
 - 分級用同一份設定的 `classifier`，預設是離線規則，不用另外的模型。
 - 同一題的工具往返沿用同一個決定；同一段對話模型只往上換。狀態只放記憶體。

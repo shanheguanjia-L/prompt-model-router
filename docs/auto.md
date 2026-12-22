@@ -28,6 +28,8 @@ For tools without Mods. Point the tool's API base URL at this machine and set th
            "levels": {"low": "small-model", "medium": "small-model", "high": "big-model", "xhigh": "big-model"}}}
 ```
 
+A level can also be an object, `{"model": ..., "upstream": ..., "api_key_env": ...}`, to use a different service. The tool's own key and cookies go only to the top-level `upstream`; other services get the key named by `api_key_env`, or none. No format conversion is done here: to reach providers with their own API shape, put [LiteLLM](https://docs.litellm.ai/) behind the gateway (tried with 1.114.2 against mock Gemini and Ollama endpoints; check its security advisories and pin a version).
+
 Run `pmr serve` and use `http://127.0.0.1:8790/v1` with model `auto`. `levels` is required and ordered weak to strong. Without `api_key_env` the tool's own key is passed through; with it, any local program can spend that key through this port. Other model names pass through untouched. The model only moves up within a conversation. It listens on loopback only and does not store prompts. Use API keys, not subscription credentials.
 
 Tested with Codex CLI 0.178.0, Claude Code 2.1.355 and CodeBuddy Code 2.191.3 against a mock upstream only. No real provider, and no WorkBuddy desktop, has been tested.
