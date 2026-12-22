@@ -217,3 +217,12 @@ test('填「來源:名稱」時，目前模型只回報名稱也認得，換過�
 
   expect(pickModel({ stopped: false }, table, { level: 'xhigh', reason: 'prompt' }, 'small', true)).toBe('custom-local:big')
 })
+
+test('安裝時就能打開換模型，之後以指令為準', { options: { switchModel: true } }, async ($, on) => {
+  const { steps, store } = world(on)
+  await say($, '難度4：第一題')
+  store.switchModel = false
+  await say($, '難度4：第二題')
+
+  expect(steps.map(one => one.model)).toEqual(['opus', 'opus', 'claude-sonnet-5-6', 'claude-sonnet-5-6'])
+})

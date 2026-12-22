@@ -1,9 +1,15 @@
 {
   "name": "prompt-model-router",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "每一題依難度自動調整 Claude Code 的推理等級，可選擇一併換模型",
   "license": "MIT",
   "userConfig": {
+    "switchModel": {
+      "type": "boolean",
+      "title": "自動換模型",
+      "description": "預設關。打過 /pmr model on 或 off 之後以指令為準",
+      "default": false
+    },
     "classifierModel": {
       "type": "string",
       "title": "分級模型",

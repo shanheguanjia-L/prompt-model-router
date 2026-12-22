@@ -19,6 +19,7 @@ const clip = (text: string, size: number): string =>
   text.length <= size ? text : `${text.slice(0, (size * 2) / 3)}\n…\n${text.slice(-size / 3)}`
 
 type State = {
+  switchDefault: boolean
   table: Table
   /** 依序嘗試的分級模型；空陣列代表只用目前對話的模型。 */
   judges: string[]
@@ -89,7 +90,7 @@ const decide = async ($: EngineInterface, state: State, turnId: string, current:
   const found = state.sent.findIndex(one => one.text === text)
   const kind = found < 0 ? undefined : state.sent.splice(found, 1)[0]!.kind
   const isOff = (await $.store.get('off')) === true
-  const isSwitching = (await $.store.get('switchModel')) === true
+  const isSwitching = ((await $.store.get('switchModel')) ?? state.switchDefault) === true
 
   // 不是使用者打的回合（斜線指令、其他 mod 送的）：模型照舊，推理等級不動。
   if (isOff || kind !== 'judge') {
@@ -151,6 +152,7 @@ export const register: Register = (on, options) => {
   const judge = setting(options, 'classifierModel') || table.levels.medium
 
   const state: State = {
+    switchDefault: options.switchModel === true,
     table,
     judges: [judge],
     judge: '',
@@ -188,7 +190,7 @@ export const register: Register = (on, options) => {
     }
 
     const isOff = (await $.store.get('off')) === true
-    const isSwitching = (await $.store.get('switchModel')) === true
+    const isSwitching = ((await $.store.get('switchModel')) ?? state.switchDefault) === true
 
     return {
       text:

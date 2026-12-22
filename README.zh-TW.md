@@ -4,6 +4,14 @@
 
 [英文主頁](README.md) · [Orca](docs/integration/orca.md) · [設計說明](docs/zh-TW/design.md) · [整合說明](docs/integration/README.md) · [變更紀錄](CHANGELOG.md)
 
+## 不熟電腦？讓你的 AI 幫你裝
+
+把這句話貼給能操作電腦的 AI（例如 Claude Code、Codex）：
+
+> 請讀 https://github.com/shanheguanjia-L/prompt-model-router/blob/main/docs/ai-install.md ，照著幫我裝好，裝完用白話告訴我結果。
+
+你只需要回答問題，以及自己貼上金鑰（貼在你的 AI 工具設定裡，不要貼在對話中）。
+
 ## 推理等級預覽
 
 `pmr effort` 可以在本機判斷一題需要的推理等級，再按可選上限調整。例如「除錯偶發死鎖」建議 Extra High，若模型只到 High，會同時列出兩個值。[Orca 選用整合](docs/integration/orca.md) 可在 macOS、Windows 和 Linux 原生聊天自動選檔並顯示已確認的代理設定。

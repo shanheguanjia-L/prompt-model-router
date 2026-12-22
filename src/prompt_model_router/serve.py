@@ -116,6 +116,8 @@ class Router:
         self.seen = OrderedDict()
         self.responses = OrderedDict()
         self.size = size
+        # 最近一題的結果，給 pmr check 用。不含提示詞。
+        self.last = None
         self.lock = threading.Lock()
 
     def _put(self, table, key, value):
@@ -273,9 +275,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._local():
             return self._fail(403, "只接受本機連線")
-        if self.path.split("?")[0].rstrip("/") in ("/v1/models", "/models"):
-            name = self.router.options["model"]
-            data = json.dumps(dict(object="list", data=[dict(id=name, object="model", owned_by="pmr")])).encode()
+        path = self.path.split("?")[0].rstrip("/")
+        opt = self.router.options
+        found = None
+        if path in ("/v1/models", "/models"):
+            found = dict(object="list", data=[dict(id=opt["model"], object="model", owned_by="pmr")])
+        elif path == "/v1/pmr-status":
+            found = dict(levels={k: t["model"] for k, t in opt["levels"].items()}, last=self.router.last)
+        if found:
+            data = json.dumps(found).encode()
             self.send_response(200)
             self.send_header("content-type", "application/json")
             self.send_header("content-length", str(len(data)))
@@ -291,6 +299,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self.rfile.read(int(self.headers.get("content-length") or 0))
             path = self.path.split("?")[0].rstrip("/")
+            if path == "/v1/pmr-stop":
+                self._fail(200, "結束")
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return
             kind = next((k for suffix, k in PATHS.items() if path.endswith(suffix)), None)
             body = json.loads(data) if data else {}
             opt = self.router.options
@@ -316,16 +328,19 @@ class Handler(BaseHTTPRequestHandler):
                     detail = reply.read()
                 if b"effort" not in detail.lower() and b"reasoning" not in detail.lower() \
                         and b"output_config" not in detail:
+                    self.router.last = dict(level=level, model=model, effort=effort, code=400)
                     self.send_response(400)
                     self.send_header("content-type", "application/json")
                     self.end_headers()
                     return self.wfile.write(detail)
                 self.refused.add((target["upstream"], model, effort))
+            self.router.last = dict(level=level, model=model, effort=effort, code=reply.code)
             print(f"pmr serve: {level} -> {model}" + (f" ({effort})" if effort else ""), file=sys.stderr, flush=True)
             self._relay(reply, key if kind == "responses" else None)
         except (BrokenPipeError, ConnectionResetError):
             pass
         except (OSError, ValueError, KeyError) as error:
+            self.router.last = dict(level=None, model=None, effort=None, code=502)
             self._fail(502, type(error).__name__ + "：" + str(error)[:200])
 
 

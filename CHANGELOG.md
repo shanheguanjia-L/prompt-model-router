@@ -8,6 +8,7 @@
 - 新增 `pmr serve` 本機轉接服務：改得了 API 網址的工具填模型 `auto` 就能逐題分流。
 - mod 的模型名稱可自訂，分級模型叫不動時改用目前模型；CodeBuddy Code 也能載入。
 - `pmr serve` 每個級別可各自指定服務網址與金鑰；工具的金鑰只送給預設服務。
+- 新增 `pmr setup`、`pmr autostart`、`pmr check` 與給 AI 助理照做的[安裝步驟](docs/ai-install.md)。
 - 同一對話看前文：承接、上一題失敗往上升級。
 - 分級器可替換：離線規則（預設）、Claude Code、Anthropic API、OpenAI 相容服務、自訂程式。
 - 新聊天依難度自動換模型（預設關閉），同系列自動取最新版。

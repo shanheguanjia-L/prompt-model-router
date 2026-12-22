@@ -4,6 +4,12 @@ An offline, zero-dependency Python tool that routes prompts to four capability t
 
 [Traditional Chinese guide](README.zh-TW.md) · [Orca](docs/integration/orca.md) · [Design](docs/en/design.md) · [Integration](docs/integration/README.md) · [Changelog](CHANGELOG.md)
 
+## Not technical? Let your AI install it
+
+Paste this to an AI that can operate your computer, such as Claude Code or Codex:
+
+> Read https://github.com/shanheguanjia-L/prompt-model-router/blob/main/docs/ai-install.md and set it up for me, then tell me the result in plain words.
+
 ## `pmr effort` · [Orca · macOS · Windows · Linux](docs/integration/orca.md)
 
 ```sh
