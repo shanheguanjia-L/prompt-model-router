@@ -13,6 +13,12 @@ python3 scripts/orca/setup.py install --agent all --workspace /path/to/project
 
 `--agent all` 會安裝找得到的代理，找不到的逐一回報。`PMR_CONFIG` 可指定設定檔位置。工作區裡的檔案不會被當成設定讀取，複製來的倉庫無法把你的提示詞導到別處。改完設定要開新聊天。
 
+## Claude Code mod（不用 Orca）
+
+只用 Claude Code 的話，可以改裝 [mod](../mod/README.md)，終端機版就能每題調整推理等級與模型。它不讀上面的 `auto.json`，開關用 `/pmr`。
+
+Codex 與 Antigravity 目前只在 Orca 聊天中自動分流。在它們自己的終端機介面，2026-12-22 查到的官方掛勾文件沒有可以改當題模型或推理等級的輸出欄位。
+
 ## 1. 選分級器
 
 在設定檔寫 `classifier`，模型名稱由你決定。

@@ -1,0 +1,13 @@
+{
+  "name": "prompt-model-router",
+  "version": "0.1.0",
+  "description": "每一題依難度自動調整 Claude Code 的推理等級，可選擇一併換模型",
+  "license": "MIT",
+  "userConfig": {
+    "classifierModel": { "type": "string", "title": "分級模型", "description": "用哪個模型判斷難度（haiku、sonnet 或完整代號）", "default": "sonnet" },
+    "lowModel": { "type": "string", "title": "Low 用哪個模型", "description": "開啟換模型後生效", "default": "sonnet" },
+    "mediumModel": { "type": "string", "title": "Medium 用哪個模型", "description": "開啟換模型後生效", "default": "sonnet" },
+    "highModel": { "type": "string", "title": "High 用哪個模型", "description": "開啟換模型後生效", "default": "opus" },
+    "xhighModel": { "type": "string", "title": "Extra High 用哪個模型", "description": "開啟換模型後生效", "default": "opus" }
+  }
+}

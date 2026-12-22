@@ -10,3 +10,5 @@ build/
 *.egg-info/
 out/
 .coverage
+mod/.claude-plugin/types/
+mod/tsconfig.json

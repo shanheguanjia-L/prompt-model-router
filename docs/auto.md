@@ -13,6 +13,12 @@ python3 scripts/orca/setup.py install --agent all --workspace /path/to/project
 
 `--agent all` installs every agent it can find and reports the ones it cannot. `PMR_CONFIG` overrides the config path. Workspace files are never read as configuration, so a cloned repository cannot redirect your prompts. Open a new chat after editing the config.
 
+## Claude Code mod (no Orca needed)
+
+For Claude Code alone, install the [mod](../mod/README.md). It does per-prompt effort and model routing in the terminal, does not read `auto.json`, and is toggled with `/pmr`.
+
+Codex and Antigravity are routed automatically only inside Orca chat. For their own terminal UIs, the official hook docs read on 2026-12-22 list no output field that changes the model or effort of the current prompt.
+
 ## 1. Choose a classifier
 
 Set `classifier` in the config. Model names are yours to choose.

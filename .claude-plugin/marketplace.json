@@ -1,0 +1,7 @@
+{
+  "name": "prompt-model-router",
+  "owner": { "name": "shanheguanjia-L" },
+  "plugins": [
+    { "name": "prompt-model-router", "source": "./mod", "description": "每一題依難度自動調整 Claude Code 的推理等級，可選擇一併換模型" }
+  ]
+}
