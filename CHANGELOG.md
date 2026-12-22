@@ -2,7 +2,7 @@
 
 本檔採用 Keep a Changelog 的版本分區方式。
 
-## 未發布
+## [2.2.0] - 2026-12-22
 
 - 三個版本並列：Claude（mod）、Codex（`pmr codex`）、Gemini（`pmr gemini`），都不需要 Orca。見[三個版本](docs/three.zh-TW.md)。
 - 新增 `pmr switch on|off`，以及分級器 `own`：用聊天工具自己的小模型與登入判斷難度。
